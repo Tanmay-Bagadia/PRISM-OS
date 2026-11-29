@@ -20,10 +20,22 @@ interface ActionableFocusPlanProps {
   isRunning?: boolean;
 }
 
+function cleanPlanText(text: string): string {
+  return text
+    .replace(/\[HAS_METRIC\]/gi, 'key metrics')
+    .replace(/\[[A-Za-z0-9_, -]+\]/g, '')
+    .replace(/^(?:Step|Action)\s*\d+[:.\-–—]?\s*/i, '')
+    .replace(/across\s*$/i, '')
+    .replace(/[:.]+$/, '')
+    .replace(/\*\*/g, '')
+    .replace(/`+/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 /**
- * Parses numbered human-readable action steps from result.hydratedReport.
- * Completely replaces raw Stage 2 schema strings (e.g. "Quantify baseline metrics, isolate variance...")
- * with clean, human-readable action headings.
+ * Parses numbered human-readable action steps from result.hydratedReport
+ * or falls back directly to blueprint.steps without hardcoded domain templates.
  */
 export function extractPlanItems(
   hydratedReport?: string,
@@ -34,130 +46,38 @@ export function extractPlanItems(
   const timelines = ['Immediate', 'Phase 2', 'Strategic', 'Ongoing'];
 
   const cleanReport = cleanMarkdownFences(hydratedReport || '');
-  const goalText = (blueprint?.goal || cleanReport).toLowerCase();
-
-  const isFinance = /burn|runway|cfo|finance|expense|revenue|cash|opex|funding/i.test(goalText);
-  const isHealth = /health|blood|fatigue|supplement|vitamin|medication|lab|biomarker|cardiac/i.test(goalText);
-  const isLegal = /contract|nda|liability|indemnif|intellectual property|agreement/i.test(goalText);
-
-  const getCleanDomainStep = (idx: number): { title: string; desc: string } => {
-    if (isFinance) {
-      if (idx === 0) {
-        return {
-          title: 'Immediate Expense Reduction & Revenue Acceleration',
-          desc: 'Freeze non-essential SaaS tools, renegotiate cloud server commitments, and invoice outstanding receivables.',
-        };
-      }
-      if (idx === 1) {
-        return {
-          title: 'Optimize Cloud Infrastructure & Explore Additional Revenue Streams',
-          desc: 'Audit unallocated compute capacity, transition to reserved instances, and accelerate pipeline expansion.',
-        };
-      }
-      return {
-        title: 'Long-Term Financial Planning & Funding Exploration',
-        desc: 'Establish conservative 18-month cash buffer, stress-test headcount models, and review venture debt options.',
-      };
-    }
-    if (isHealth) {
-      if (idx === 0) {
-        return {
-          title: 'Nutritional Supplement Schedule & Absorption Optimization',
-          desc: 'Separate iron and calcium intake to prevent absorption competition, and increase dietary vitamin D.',
-        };
-      }
-      if (idx === 1) {
-        return {
-          title: 'Electrolyte & Metabolic Biomarker Stabilization',
-          desc: 'Address hypokalemic baseline and low serum magnesium to support healthy myocardial recovery.',
-        };
-      }
-      return {
-        title: 'Comprehensive Physician Review & Wearable Recovery Tracking',
-        desc: 'Correlate nocturnal HRV patterns with metabolic panel during follow-up consultation with attending physician.',
-      };
-    }
-    if (isLegal) {
-      if (idx === 0) {
-        return {
-          title: 'Liability Cap & Indemnification Scope Alignment',
-          desc: 'Introduce mutual liability caps tied to 12-month fees and narrow indemnification carve-outs.',
-        };
-      }
-      if (idx === 1) {
-        return {
-          title: 'Confidentiality Carve-Outs & IP Rights Verification',
-          desc: 'Ensure residual knowledge exemptions and secure work-for-hire assignment protections.',
-        };
-      }
-      return {
-        title: 'Executive Risk Sign-Off & Execution Readiness',
-        desc: 'Coordinate redlined counterpart review with legal counsel before final signature.',
-      };
-    }
-    // Generic fallback
-    if (idx === 0) {
-      return {
-        title: 'Baseline Quantification & Anomaly Isolation',
-        desc: 'Audit baseline metrics, calculate variances, and isolate anomalous indicators across private data.',
-      };
-    }
-    if (idx === 1) {
-      return {
-        title: 'Relational Constraint & Operational Risk Analysis',
-        desc: 'Cross-correlate relational constraints and assess operational risk vectors with zero network leakage.',
-      };
-    }
-    return {
-      title: 'Prioritized Strategic Roadmap & Action Directives',
-      desc: 'Formulate executable directives and operational roadmap grounded in local private memory.',
-    };
-  };
 
   if (cleanReport.length > 0) {
-    // 1. First, search for numbered bold directives in report
-    // e.g. 1. **Immediate Expense Reduction & Revenue Acceleration:** Description...
-    const directiveRegex = /(?:^|\n)\s*(\d+)\.\s+\*\*([^*:\n]+)\*\*[:.]?\s*([^\n]+)/g;
+    // 1. Parse numbered bold directives (supports both "**Title:** Desc" and "**Title**: Desc")
+    const directiveRegex = /(?:^|\n)\s*(\d+)\.\s+\*\*([^*]+?)\*\*\s*[:.\-–—]?\s*([^\n]+)/g;
     let directiveMatch: RegExpExecArray | null;
     let dIndex = 0;
 
     while ((directiveMatch = directiveRegex.exec(cleanReport)) !== null && dIndex < 4) {
-      const title = directiveMatch[2]?.trim();
-      const desc = directiveMatch[3]?.trim();
-      // Ensure title is not generic schema string
-      const isSchemaString = /quantify baseline|cross-correlate relational|synthesize prioritized/i.test(title || '');
+      const title = cleanPlanText(directiveMatch[2] || '');
+      const desc = (directiveMatch[3] || '').replace(/`+/g, '').trim();
 
-      if (title && desc && !isSchemaString) {
+      if (title && desc) {
         items.push({
           id: `plan_directive_${dIndex}`,
-          title: title.replace(/\[[A-Za-z0-9_]+\]/g, '').replace(/^(?:Step|Action)\s*\d+[:.\-–—]?\s*/i, '').trim(),
+          title,
           badge: `Action ${dIndex + 1}`,
           badgeColor: badgeColors[dIndex % badgeColors.length] || 'green',
           timeline: timelines[dIndex % timelines.length] || 'Immediate',
-          description: desc.replace(/`+/g, '').trim(),
+          description: desc,
         });
         dIndex++;
       }
     }
 
-    // 2. If no directives found, search for explicit "### Step X: Title" or "**Step X:** Title"
+    // 2. If no numbered directives found, parse explicit "### Step X: Title" headings
     if (items.length === 0) {
       const stepHeadingRegex = /(?:###|##)?\s*(?:\*\*|\b)?Step\s*(\d+)[:.\-–—]?\s*(?:\*\*)?\s*([^\n]+)/gi;
       let headingMatch: RegExpExecArray | null;
       let stepIndex = 0;
 
       while ((headingMatch = stepHeadingRegex.exec(cleanReport)) !== null && stepIndex < 4) {
-        const rawTitle = headingMatch[2]?.trim() || '';
-        const isSchemaString = /quantify baseline|cross-correlate relational|synthesize prioritized/i.test(rawTitle);
-
-        let cleanTitle = rawTitle
-          .replace(/\[[A-Za-z0-9_]+\]/g, '')
-          .replace(/across\s*$/i, '')
-          .replace(/\s{2,}/g, ' ')
-          .replace(/\*\*/g, '')
-          .trim();
-
-        // Extract description following this heading
+        const cleanTitle = cleanPlanText(headingMatch[2] || '');
         const snippetStart = headingMatch.index + headingMatch[0].length;
         const nextHeading = cleanReport.indexOf('###', snippetStart);
         const snippet = cleanReport.slice(
@@ -176,71 +96,35 @@ export function extractPlanItems(
           }
         }
 
-        // If title was a raw Stage 2 schema string, substitute human-readable domain step
-        if (isSchemaString || cleanTitle.length < 5) {
-          const domainStep = getCleanDomainStep(stepIndex);
-          cleanTitle = domainStep.title;
-          if (!description || description.includes('Grounded baseline metrics')) {
-            description = domainStep.desc;
-          }
+        if (cleanTitle.length >= 4) {
+          items.push({
+            id: `plan_step_${stepIndex}`,
+            title: cleanTitle,
+            badge: `Step ${stepIndex + 1}`,
+            badgeColor: badgeColors[stepIndex % badgeColors.length] || 'blue',
+            timeline: timelines[stepIndex % timelines.length] || 'Immediate',
+            description: description || 'Grounded locally on-device.',
+          });
+          stepIndex++;
         }
-
-        items.push({
-          id: `plan_step_${stepIndex}`,
-          title: cleanTitle,
-          badge: `Step ${stepIndex + 1}`,
-          badgeColor: badgeColors[stepIndex % badgeColors.length] || 'blue',
-          timeline: timelines[stepIndex % timelines.length] || 'Target',
-          description: description || getCleanDomainStep(stepIndex).desc,
-        });
-        stepIndex++;
       }
     }
   }
 
-  // 3. Fallback from blueprint.steps with human-readable domain transformation
+  // 3. Fallback directly to blueprint.steps if report had no parseable directives/steps
   if (items.length === 0 && blueprint?.steps && blueprint.steps.length > 0) {
-    blueprint.steps.forEach((step, idx) => {
-      let isSchemaString = /quantify baseline|cross-correlate relational|synthesize prioritized/i.test(step.action);
-      let cleanAction = step.action
-        .replace(/\[HAS_METRIC\]/gi, 'key metrics')
-        .replace(/\[[a-zA-Z0-9_, -]+\]/g, '')
-        .replace(/across\s*$/i, '')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
-
-      let description = `${step.output}. Grounded locally in device memory with zero data leakage.`;
-
-      if (isSchemaString || cleanAction.length < 5) {
-        const domainStep = getCleanDomainStep(idx);
-        cleanAction = domainStep.title;
-        description = domainStep.desc;
-      }
-
+    blueprint.steps.slice(0, 4).forEach((step, idx) => {
+      const cleanAction = cleanPlanText(step.action);
+      if (!cleanAction) return;
       items.push({
         id: step.id || `step_${idx}`,
         title: cleanAction,
         badge: `Step ${idx + 1}`,
         badgeColor: badgeColors[idx % badgeColors.length] || 'blue',
-        timeline: timelines[idx % timelines.length] || 'Target',
-        description,
+        timeline: timelines[idx % timelines.length] || 'Immediate',
+        description: `${step.output}. Grounded locally in device memory with zero data leakage.`,
       });
     });
-  }
-
-  // Guaranteed fallback: 3 human-readable steps
-  if (items.length === 0) {
-    for (let i = 0; i < 3; i++) {
-      const step = getCleanDomainStep(i);
-      items.push({
-        id: `plan_step_${i}`,
-        title: step.title,
-        badge: `Step ${i + 1}`,
-        badgeColor: badgeColors[i % badgeColors.length] || 'blue',
-        timeline: timelines[i % timelines.length] || 'Target',
-        description: step.desc,
-      });
-    }
   }
 
   return items;

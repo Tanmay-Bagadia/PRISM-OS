@@ -685,11 +685,19 @@ export const App: React.FC = () => {
       <PrivacyReceiptDrawer
         isOpen={isPrivacyReceiptOpen}
         onClose={() => setIsPrivacyReceiptOpen(false)}
+        activeRunId={activeRunId || lastSavedSessionId}
         topology={topology}
         blueprint={blueprint}
         telemetry={telemetry}
         activeFileNames={files.map((f) => f.name)}
+        rawContentBytes={
+          exportSnapshot?.rawContent
+            ? new TextEncoder().encode(exportSnapshot.rawContent).length
+            : 0
+        }
+        redactionMap={exportSnapshot?.redactionMap}
         benchmarkTopology={benchmarkTopology}
+        diffTopology={activeDiffTopology}
       />
 
       {/* Dual-Mode Safe-to-Export & Share Modal */}

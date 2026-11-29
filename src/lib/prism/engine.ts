@@ -244,29 +244,32 @@ function extractTopologyFallback(scrubbedContent: string, prompt: string): Abstr
  * and user prompt, avoiding static canned phrases.
  */
 function createDynamicBlueprint(topology: AbstractTopology, prompt: string): ReasoningBlueprint {
-  const promptClean = prompt.trim();
-  const entityLabels = topology.entities.map((e) => e.label.split(':')[0]?.trim()).filter(Boolean);
-  const primaryKeys = entityLabels.slice(0, 3).join(', ') || 'primary domain entities';
+  const promptClean = prompt.trim() || 'Analyze local context';
+  const entityLabels = topology.entities
+    .map((e) => e.label.split(':')[0]?.trim())
+    .filter((label): label is string => Boolean(label));
+  const primaryEntity = entityLabels[0] || 'primary record';
+  const secondaryEntities = entityLabels.slice(1, 3).join(' & ') || 'supporting indicators';
   const entityIds = topology.entities.map((e) => e.id);
 
   const steps = [
     {
-      id: 'step_1_quantify_baseline',
-      action: `Quantify baseline metrics, isolate variance, and check anomaly flags across [${primaryKeys}]`,
+      id: 'step_1_baseline',
+      action: `Verify ${primaryEntity} baseline and flag out-of-range values`,
       inputs: entityIds.slice(0, Math.min(3, entityIds.length)),
-      output: `Grounded baseline metrics and anomaly indices for ${entityLabels[0] || 'primary entity'}`,
+      output: `Baseline summary for ${primaryEntity}`,
     },
     {
-      id: 'step_2_relational_synthesis',
-      action: `Cross-correlate relational constraints across [${topology.relationships.map((r) => r.kind).slice(0, 2).join(', ') || 'topological edges'}] to address "${promptClean.slice(0, 60)}"`,
+      id: 'step_2_correlate',
+      action: `Correlate ${secondaryEntities} against "${promptClean.slice(0, 60)}"`,
       inputs: entityIds,
-      output: `Synthesized dependency vector and risk attribution matrix`,
+      output: `Cross-checked ${entityLabels.length || 1} local entities for "${promptClean.slice(0, 45)}"`,
     },
     {
-      id: 'step_3_action_formulation',
-      action: `Synthesize prioritized execution directives and operational roadmap for "${promptClean.slice(0, 75)}"`,
-      inputs: ['step_1_quantify_baseline', 'step_2_relational_synthesis'],
-      output: `Prioritized execution roadmap, risk mitigations, and grounded decision brief`,
+      id: 'step_3_execute',
+      action: `Address "${promptClean.slice(0, 75)}" using ${primaryEntity} findings`,
+      inputs: ['step_1_baseline', 'step_2_correlate'],
+      output: `Actionable next steps grounded in ${primaryEntity}`,
     },
   ];
 
@@ -614,9 +617,18 @@ ${dualGroundingRows || '| Primary Document | Full Local File Grounded | [REDACTE
 *(Attestation: All sensitive identifiers, credentials, financials, and clinical vitals above were masked on-device prior to Stage 2. Stage 3 on-device execution re-grounded the abstract blueprint against the real numbers stored in the local vault.)*
 
 ## 4. Prioritized Directives & Risk Mitigations
-1. **Immediate Stabilization Directive:** Action plan addressing \`${blueprint.goal.slice(0, 70)}\`.
-2. **Contextual Constraint Verification:** Ensure execution bounds adhere to local schema definitions.
-3. **Audit Trail Completeness:** Re-verify zero data leakage across local persistent cache.
+${fields.length > 0
+  ? fields
+      .slice(0, 3)
+      .map(
+        (f, i) =>
+          `${i + 1}. **Review ${f.field} (${f.rawValue}):** Evaluate ${f.field} in the context of "${blueprint.goal.slice(0, 65)}" and verify thresholds locally.`
+      )
+      .join('\n')
+  : blueprint.steps
+      .slice(0, 3)
+      .map((s, i) => `${i + 1}. **${s.action}:** ${s.output}.`)
+      .join('\n')}
 
 ## 5. Telemetry & Privacy Attestation
 - **Stage 1 (Topology Extraction):** ${telemetryList[0]?.inferenceSource || 'ON_DEVICE'} (${telemetryList[0]?.bytesSentToCloud || 0} bytes to cloud)
