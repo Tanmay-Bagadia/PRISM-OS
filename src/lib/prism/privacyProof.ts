@@ -7,6 +7,7 @@ import type {
   PrivacyProofVerdict,
   ProofVerificationResult,
 } from '../../types/privacyProof';
+import { EXTRA_SENSITIVE_PATTERNS, countRedactionMapLeaks } from './exportPrivacyValidator';
 import { containsPotentialPII } from './scrubber';
 
 export interface BuildPrivacyProofOptions {
@@ -22,19 +23,17 @@ export interface BuildPrivacyProofOptions {
   generatedAt?: string;
 }
 
-const INDIAN_CURRENCY_RE =
-  /(?:₹|INR|Rs\.?)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:crore|cr|lakh|lakhs|k|m|b))?/i;
-
-const LABELED_ID_RE =
-  /\b(?:SSN|Tax\s*ID|EIN|TIN|NPI|MRN|Routing(?:\s*No\.?)?|Account(?:\s*No\.?|\s*#)?|Policy(?:\s*No\.?|\s*#)?|Member\s*ID|Passport)\s*[:#]\s*[A-Z0-9-]{4,24}\b/i;
+function hasWebCrypto(): boolean {
+  return typeof crypto !== 'undefined' && typeof crypto.subtle?.digest === 'function';
+}
 
 /**
  * Computes a deterministic SHA-256 hex digest using WebCrypto when available,
- * with a pure deterministic fallback for restricted Node/test runtimes.
+ * or returns a clearly tagged `noncrypto64:` fallback digest in restricted runtimes.
  */
 export async function computeSha256Hex(input: unknown): Promise<string> {
   const serialized = typeof input === 'string' ? input : JSON.stringify(input);
-  if (typeof crypto !== 'undefined' && crypto.subtle?.digest) {
+  if (hasWebCrypto()) {
     try {
       const buffer = new TextEncoder().encode(serialized);
       const digest = await crypto.subtle.digest('SHA-256', buffer);
@@ -42,7 +41,7 @@ export async function computeSha256Hex(input: unknown): Promise<string> {
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
     } catch {
-      // Fall through to deterministic fallback
+      // Fall through to non-cryptographic fallback
     }
   }
 
@@ -57,7 +56,12 @@ export async function computeSha256Hex(input: unknown): Promise<string> {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   const p1 = (h1 >>> 0).toString(16).padStart(8, '0');
   const p2 = (h2 >>> 0).toString(16).padStart(8, '0');
-  return (p1 + p2).repeat(4);
+  return `noncrypto64:${(p1 + p2).repeat(4)}`;
+}
+
+async function computeTaggedDigest(input: unknown): Promise<string> {
+  const digest = await computeSha256Hex(input);
+  return digest.startsWith('noncrypto64:') ? digest : `sha256:${digest}`;
 }
 
 function scanOutboundPayloadsForPII(
@@ -83,24 +87,16 @@ function scanOutboundPayloadsForPII(
       leakCount += 1;
       reasons.push(`${item.name}: matched PII pattern`);
     }
-    if (INDIAN_CURRENCY_RE.test(item.text)) {
-      leakCount += 1;
-      reasons.push(`${item.name}: matched INR currency pattern`);
-    }
-    if (LABELED_ID_RE.test(item.text)) {
-      leakCount += 1;
-      reasons.push(`${item.name}: matched labeled identifier pattern`);
-    }
-    if (redactionMap) {
-      const lower = item.text.toLowerCase();
-      for (const rawKey of Object.keys(redactionMap)) {
-        const trimmed = rawKey.trim();
-        if (trimmed.length >= 3 && lower.includes(trimmed.toLowerCase())) {
-          leakCount += 1;
-          reasons.push(`${item.name}: matched Stage 1 redactionMap entry`);
-          break;
-        }
+    for (const rule of EXTRA_SENSITIVE_PATTERNS) {
+      if (rule.pattern.test(item.text)) {
+        leakCount += 1;
+        reasons.push(`${item.name}: ${rule.code}`);
       }
+    }
+    const mapLeaks = countRedactionMapLeaks([item.text], redactionMap);
+    if (mapLeaks > 0) {
+      leakCount += mapLeaks;
+      reasons.push(`${item.name}: matched Stage 1 redactionMap entry`);
     }
   }
 
@@ -157,8 +153,8 @@ export async function buildPrivacyProof(
   const cloudBytesSent = stages.reduce((sum, s) => sum + (s?.bytesSentToCloud ?? 0), 0);
   const totalLatencyMs = stages.reduce((sum, s) => sum + (s?.latencyMs ?? 0), 0);
 
-  const topologyHash = topology ? `sha256:${await computeSha256Hex(topology)}` : null;
-  const blueprintHash = blueprint ? `sha256:${await computeSha256Hex(blueprint)}` : null;
+  const topologyHash = topology ? await computeTaggedDigest(topology) : null;
+  const blueprintHash = blueprint ? await computeTaggedDigest(blueprint) : null;
 
   const piiScan = scanOutboundPayloadsForPII(
     topology,
@@ -239,7 +235,7 @@ export async function buildPrivacyProof(
     diffTopologyIncluded: Boolean(diffTopology),
   };
 
-  const proofDigest = `sha256:${await computeSha256Hex(canonicalProofBody(unsignedBundle))}`;
+  const proofDigest = await computeTaggedDigest(canonicalProofBody(unsignedBundle));
 
   return {
     ...unsignedBundle,
@@ -257,17 +253,46 @@ export async function verifyPrivacyProofBundle(
     return { valid: false, reason: 'Invalid schema: expected prism-privacy-proof-v1.' };
   }
 
+  const digests = [bundle.proofDigest, bundle.topologyHash, bundle.blueprintHash].filter(
+    (d): d is string => Boolean(d)
+  );
+  const usesNonCrypto = digests.some((d) => d.startsWith('noncrypto64:'));
+  const webCryptoAvailable = hasWebCrypto();
+
+  if (usesNonCrypto && webCryptoAvailable) {
+    return {
+      valid: false,
+      reason:
+        'Proof uses non-cryptographic fallback digests (noncrypto64:), which are rejected when WebCrypto SHA-256 is available.',
+    };
+  }
+
+  if (!webCryptoAvailable && digests.some((d) => d.startsWith('sha256:'))) {
+    return {
+      valid: false,
+      reason: 'Cannot verify sha256 digests because WebCrypto is unavailable in this runtime.',
+    };
+  }
+
   if (bundle.abstractTopology) {
-    const expectedTopoHash = `sha256:${await computeSha256Hex(bundle.abstractTopology)}`;
+    const expectedTopoHash = await computeTaggedDigest(bundle.abstractTopology);
     if (bundle.topologyHash !== expectedTopoHash) {
-      return { valid: false, reason: 'Topology SHA-256 mismatch (abstractTopology was modified).' };
+      return { valid: false, reason: 'Topology digest mismatch (abstractTopology was modified).' };
     }
   }
 
   const { proofDigest, ...rest } = bundle;
-  const expectedDigest = `sha256:${await computeSha256Hex(canonicalProofBody(rest))}`;
+  const expectedDigest = await computeTaggedDigest(canonicalProofBody(rest));
   if (proofDigest !== expectedDigest) {
-    return { valid: false, reason: 'Proof SHA-256 digest mismatch (bundle was tampered with).' };
+    return { valid: false, reason: 'Proof digest mismatch (bundle was tampered with).' };
+  }
+
+  if (usesNonCrypto) {
+    return {
+      valid: true,
+      reason:
+        'Verified using non-cryptographic fallback digest (noncrypto64 — WebCrypto unavailable).',
+    };
   }
 
   return { valid: true, reason: 'SHA-256 topology & proof digests verified.' };

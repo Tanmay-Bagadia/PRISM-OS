@@ -129,7 +129,9 @@ function stripMarkdownToPlainText(input: string): string {
     let line = rawLine
       .replace(/^\s{0,3}#{1,6}\s+/, '')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/__([^_]+)__/g, '$1')
+      .replace(/(?<![A-Za-z0-9_])__(?![\s_])([^\n]+?)(?<![\s_])__(?![A-Za-z0-9_])/g, '$1')
+      .replace(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g, '$1')
+      .replace(/(?<![A-Za-z0-9_])_(?![\s_])([^\n]+?)(?<![\s_])_(?![A-Za-z0-9_])/g, '$1')
       .replace(/\*\*/g, '')
       .replace(/`/g, '');
 

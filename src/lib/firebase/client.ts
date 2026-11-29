@@ -182,6 +182,9 @@ export function setupAppCheck(): AppCheck | null {
 
   const recaptchaKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
   if (!recaptchaKey) {
+    if (import.meta.env.PROD) {
+      console.warn('[PRISM-OS Firebase] VITE_RECAPTCHA_SITE_KEY is not set; App Check is disabled.');
+    }
     return null;
   }
 
@@ -196,8 +199,8 @@ export function setupAppCheck(): AppCheck | null {
       provider: new ReCaptchaEnterpriseProvider(recaptchaKey),
       isTokenAutoRefreshEnabled: true,
     });
-  } catch {
-    // App check already initialized or not supported in this runtime
+  } catch (err) {
+    console.warn('[PRISM-OS Firebase] App Check initialization failed:', err);
   }
 
   return appCheckInstance;

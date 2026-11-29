@@ -251,7 +251,7 @@ export function computeMetricDeltas(
   return deltas;
 }
 
-function scrubTimeframeNote(note?: string): string {
+export function scrubTimeframeNote(note?: string): string {
   if (!note || !note.trim()) {
     return 'Session comparison';
   }
@@ -266,8 +266,31 @@ function scrubTimeframeNote(note?: string): string {
   sanitized = sanitized.replace(/\b\d{4,}\b/g, '[NUM_REDACTED]');
   // Scrub capitalized multi-word proper names (e.g., "John Smith", "Acme Corp")
   sanitized = sanitized.replace(/\b[A-Z][a-z]{1,20}(?:\s+[A-Z][a-z]{1,20})+\b/g, '[NAME_REDACTED]');
+  // Scrub single-word proper names after prepositions (e.g., "for Vance", "by Patel")
+  sanitized = sanitized.replace(/\b(for|at|by|For|At|By)\s+([A-Z][a-z]{1,20})\b/g, '$1 [NAME_REDACTED]');
 
   return sanitized;
+}
+
+/**
+ * Re-sanitizes an existing DiffTopology before cloud transmission, guaranteeing
+ * scrubbed timeframeNote and strictly abstract Metric_N identifiers.
+ */
+export function sanitizeDiffTopology(diff: DiffTopology): DiffTopology {
+  return {
+    schema: 'prism-diff-v1',
+    timeframeNote: scrubTimeframeNote(diff.timeframeNote),
+    deltas: (diff.deltas || []).map((delta, index) => ({
+      metricId: `Metric_${index + 1}`,
+      percentChange: Number.isFinite(delta.percentChange) ? delta.percentChange : 0,
+      direction:
+        delta.direction === 'IMPROVED' ||
+        delta.direction === 'WORSENED' ||
+        delta.direction === 'UNCHANGED'
+          ? delta.direction
+          : 'UNCHANGED',
+    })),
+  };
 }
 
 /**

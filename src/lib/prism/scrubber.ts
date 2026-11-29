@@ -24,6 +24,19 @@ const SCRUB_RULES: ReadonlyArray<ScrubRule> = [
     pattern: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g,
     replacement: '[CC_REDACTED]',
   },
+  // 2.5. Employer Identification Numbers (EIN: XX-XXXXXXX)
+  {
+    name: 'ein',
+    pattern: /\b\d{2}-\d{7}\b/g,
+    replacement: '[EIN_REDACTED]',
+  },
+  // 2.6. Labeled NPI / MRN / EIN / Tax / Routing / Account IDs
+  {
+    name: 'labeled_ids',
+    pattern:
+      /\b(NPI|MRN|EIN|Tax\s*ID|Routing(?:\s+Number)?|Account(?:\s+(?:ID|Number|No\.?))?)\s*(?::|#|:?\s*#)\s*(?=[A-Za-z0-9-]*\d)([A-Za-z0-9][A-Za-z0-9-]{3,})\b/gi,
+    replacement: '$1: [ID_REDACTED]',
+  },
   // 3. Email Addresses
   {
     name: 'email',
@@ -42,10 +55,10 @@ const SCRUB_RULES: ReadonlyArray<ScrubRule> = [
     pattern: /\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/g,
     replacement: '[IP_REDACTED]',
   },
-  // 6. Dollar / Currency amounts (e.g. $1,234,567.89, $500,000, €45.00)
+  // 6. Currency amounts (e.g. $1,234,567.89, ₹24,500, INR 50,000, €45.00)
   {
     name: 'currency',
-    pattern: /[$€£¥]\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?|[$€£¥]\s?\d+(?:\.\d{2})?/g,
+    pattern: /(?:[$€£¥₹]\s?|\bINR\s?)\d+(?:,\d{2,3})*(?:\.\d{1,2})?/g,
     replacement: '[AMOUNT_REDACTED]',
   },
   // 7. Dates (MM/DD/YYYY, YYYY-MM-DD, DD-MM-YYYY)
@@ -54,10 +67,11 @@ const SCRUB_RULES: ReadonlyArray<ScrubRule> = [
     pattern: /\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b|\b\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\b/g,
     replacement: '[DATE_REDACTED]',
   },
-  // 8. Labeled Names (e.g. "Patient: John Smith", "Client: Jane Doe")
+  // 8. Labeled Names (e.g. "Patient: John Smith", "Patient: Vance", "Client: Jane Doe")
   {
     name: 'labeled_names',
-    pattern: /\b(Patient|Client|Customer|Employee|Doctor|Subject|Target|Name):\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/g,
+    pattern:
+      /\b(Patient|Client|Customer|Employee|Doctor|Physician|Subject|Target|Name):\s*(?:(?:Dr|Mr|Ms|Mrs)\.\s+)?(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*|[A-Z]{1,3}(?:\s+[A-Z][a-z]+)+)/g,
     replacement: '$1: [NAME_REDACTED]',
   },
   // 9. Physical street addresses

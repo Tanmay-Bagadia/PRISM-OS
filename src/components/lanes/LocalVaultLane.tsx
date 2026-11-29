@@ -8,7 +8,11 @@ import {
   Shield,
   Eye,
   Plus,
+  X,
 } from 'lucide-react';
+
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_WORKSPACE_BYTES = 25 * 1024 * 1024;
 
 interface LocalVaultLaneProps {
   files: ScenarioFile[];
@@ -40,45 +44,50 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
   isRunning,
 }) => {
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const [uploadError, setUploadError] = React.useState<string | null>(null);
   const activeFile = files.find((f) => f.id === activeFileId) || files[0];
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const uploadedFile = e.target.files?.[0];
-    if (!uploadedFile) return;
+  const processLocalFile = (file: File, sourceLabel: 'Uploaded' | 'Dropped') => {
+    if (file.size > MAX_FILE_BYTES) {
+      setUploadError(`"${file.name}" exceeds the 10 MB per-file limit.`);
+      return;
+    }
+    const encoder = new TextEncoder();
+    const workspaceBytes = files.reduce((sum, f) => sum + encoder.encode(f.content).length, 0);
+    if (workspaceBytes + file.size > MAX_WORKSPACE_BYTES) {
+      setUploadError(`Adding "${file.name}" would exceed the 25 MB total workspace limit.`);
+      return;
+    }
 
+    setUploadError(null);
     const reader = new FileReader();
     reader.onload = (event) => {
       const content = event.target?.result as string;
       const newFile: ScenarioFile = {
         id: `custom_${Date.now()}`,
-        name: uploadedFile.name,
-        description: `Uploaded document: ${(uploadedFile.size / 1024).toFixed(1)} KB`,
+        name: file.name,
+        description: `${sourceLabel} document: ${(file.size / 1024).toFixed(1)} KB`,
         category: 'legal',
         content: content || '',
       };
       onAddCustomFile(newFile);
     };
-    reader.readAsText(uploadedFile);
+    reader.readAsText(file);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const uploadedFile = e.target.files?.[0];
+    if (uploadedFile) {
+      processLocalFile(uploadedFile, 'Uploaded');
+    }
+    e.target.value = '';
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const droppedFile = e.dataTransfer.files[0];
     if (!droppedFile) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
-      const newFile: ScenarioFile = {
-        id: `custom_${Date.now()}`,
-        name: droppedFile.name,
-        description: `Dropped document: ${(droppedFile.size / 1024).toFixed(1)} KB`,
-        category: 'legal',
-        content: content || '',
-      };
-      onAddCustomFile(newFile);
-    };
-    reader.readAsText(droppedFile);
+    processLocalFile(droppedFile, 'Dropped');
   };
 
   const fileSizeKB = (
@@ -133,6 +142,7 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
             type="file"
             ref={fileInputRef}
             onChange={handleFileUpload}
+            accept=".txt,.md,.csv,.json,.log,.pdf"
             className="hidden"
           />
           <button
@@ -145,6 +155,24 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Upload Validation Error */}
+      {uploadError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-950/50 border border-rose-500/30 text-xs text-rose-300"
+        >
+          <span>{uploadError}</span>
+          <button
+            type="button"
+            onClick={() => setUploadError(null)}
+            className="p-0.5 rounded hover:bg-rose-900/50 transition-colors"
+            aria-label="Dismiss upload error"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Editor Surface */}
       <div className="space-y-2">

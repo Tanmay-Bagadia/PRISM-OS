@@ -72,43 +72,46 @@ interface RelayWorkspaceProps {
   benchmarkReferenceText?: string;
   onChangeBenchmarkReferenceText?: (v: string) => void;
   benchmarkFindings?: BenchmarkFinding[];
+  sessionKey?: number;
 }
+
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_WORKSPACE_BYTES = 25 * 1024 * 1024;
 
 /**
  * Extracts plain text from user-uploaded files natively in browser memory.
  * Zero-dependency parser supporting .txt, .md, .csv, .json, .log, and .pdf streams.
  */
 async function extractTextFromFile(file: File): Promise<string> {
+  if (file.size > MAX_FILE_BYTES) {
+    throw new Error(`"${file.name}" exceeds the 10 MB per-file limit.`);
+  }
+
   const extension = file.name.split('.').pop()?.toLowerCase();
 
   if (extension === 'pdf') {
-    try {
-      const buffer = await file.arrayBuffer();
-      const uint8 = new Uint8Array(buffer);
-      let rawString = '';
-      const chunkSize = 8192;
-      for (let i = 0; i < uint8.length; i += chunkSize) {
-        rawString += String.fromCharCode.apply(null, Array.from(uint8.subarray(i, i + chunkSize)));
-      }
-      // Extract text from standard PDF text blocks: (text string) Tj
-      const matches = rawString.match(/\(([^()]+)\)\s*Tj/g);
-      if (matches && matches.length > 0) {
-        const extracted = matches
-          .map((m) => m.replace(/^\(/, '').replace(/\)\s*Tj$/, '').trim())
-          .filter((s) => s.length > 0)
-          .join(' ');
-        if (extracted.trim().length > 20) {
-          return extracted;
-        }
-      }
-      // Fallback: extract printable ASCII/UTF-8 strings
-      const printable = rawString.match(/[\x20-\x7E\r\n\t]{4,}/g);
-      if (printable && printable.length > 0) {
-        return printable.join('\n');
-      }
-    } catch (err) {
-      console.warn('[PRISM] PDF text extraction fallback:', err);
+    const buffer = await file.arrayBuffer();
+    const uint8 = new Uint8Array(buffer);
+    const header = new TextDecoder('latin1').decode(uint8.subarray(0, 5));
+    if (header !== '%PDF-') {
+      throw new Error(`"${file.name}" is not a valid PDF file (missing %PDF- signature).`);
     }
+
+    const rawString = new TextDecoder('latin1').decode(uint8);
+    // Extract text from standard PDF text blocks: (text string) Tj
+    const matches = rawString.match(/\(([^()]+)\)\s*Tj/g);
+    if (matches && matches.length > 0) {
+      const extracted = matches
+        .map((m) => m.replace(/^\(/, '').replace(/\)\s*Tj$/, '').trim())
+        .filter((s) => s.length > 0)
+        .join(' ');
+      if (extracted.trim().length > 20) {
+        return extracted;
+      }
+    }
+    // Fallback: extract printable ASCII/UTF-8 strings
+    const printable = rawString.match(/[\x20-\x7E\r\n\t]{4,}/g);
+    return printable && printable.length > 0 ? printable.join('\n') : '';
   }
 
   // Standard text reader for .txt, .md, .csv, .json, .log
@@ -151,6 +154,7 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
   benchmarkReferenceText = '',
   onChangeBenchmarkReferenceText,
   benchmarkFindings = [],
+  sessionKey,
 }) => {
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [modalFile, setModalFile] = React.useState<ScenarioFile | null>(null);
@@ -158,6 +162,15 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
   const [isDragging, setIsDragging] = React.useState(false);
   const [isNotesBoxOpen, setIsNotesBoxOpen] = React.useState(false);
   const [pastedNotes, setPastedNotes] = React.useState('');
+  const [uploadError, setUploadError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    setPastedNotes('');
+    setCheckedItemIds({});
+    setModalFile(null);
+    setIsNotesBoxOpen(false);
+    setUploadError(null);
+  }, [sessionKey]);
 
   const activeFile = files.find((f) => f.id === activeFileId) || files[0];
   const hasResults = Boolean(topology || blueprint || hydratedReport);
@@ -168,8 +181,25 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
       .join('\n\n');
   }, [files]);
 
+  const getWorkspaceBytes = (items: ScenarioFile[]) => {
+    const encoder = new TextEncoder();
+    return items.reduce((sum, f) => sum + encoder.encode(f.content).length, 0);
+  };
+
   // Process a selected or dropped file into local memory
-  const processAndAddFile = async (rawFile: File) => {
+  const processAndAddFile = async (
+    rawFile: File,
+    currentWorkspaceBytes: number
+  ): Promise<number> => {
+    if (rawFile.size > MAX_FILE_BYTES) {
+      setUploadError(`"${rawFile.name}" exceeds the 10 MB per-file limit.`);
+      return 0;
+    }
+    if (currentWorkspaceBytes + rawFile.size > MAX_WORKSPACE_BYTES) {
+      setUploadError(`Adding "${rawFile.name}" would exceed the 25 MB total workspace limit.`);
+      return 0;
+    }
+
     try {
       const content = await extractTextFromFile(rawFile);
       const isCsv = rawFile.name.endsWith('.csv');
@@ -191,18 +221,28 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
       };
 
       onAddCustomFile(newFile);
+      return rawFile.size;
     } catch (err) {
+      setUploadError(err instanceof Error ? err.message : `Failed to read "${rawFile.name}".`);
       console.error('Failed to read file:', err);
+      return 0;
+    }
+  };
+
+  const processFileList = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setUploadError(null);
+    let workspaceBytes = getWorkspaceBytes(files);
+    for (let i = 0; i < fileList.length; i++) {
+      const file = fileList[i];
+      if (file) {
+        workspaceBytes += await processAndAddFile(file, workspaceBytes);
+      }
     }
   };
 
   const handleNativeFileInput = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files;
-    if (!selected || selected.length === 0) return;
-    for (let i = 0; i < selected.length; i++) {
-      const file = selected[i];
-      if (file) await processAndAddFile(file);
-    }
+    await processFileList(e.target.files);
     // Reset file input so re-selecting same file triggers change
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
@@ -224,13 +264,7 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      for (let i = 0; i < e.dataTransfer.files.length; i++) {
-        const file = e.dataTransfer.files[i];
-        if (file) await processAndAddFile(file);
-      }
-    }
+    await processFileList(e.dataTransfer.files);
   };
 
   // Add typed notes as a local file chip
@@ -482,6 +516,22 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
 
         {/* Lower Strip: Modern AI Prompt Bar */}
         <div className="pt-3">
+          {uploadError && (
+            <div
+              role="alert"
+              className="mb-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-xs text-[#BE123C]"
+            >
+              <span>{uploadError}</span>
+              <button
+                type="button"
+                onClick={() => setUploadError(null)}
+                className="p-0.5 rounded hover:bg-[#FFE4E6] transition-colors cursor-pointer"
+                aria-label="Dismiss upload error"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
           <form className="flex items-center gap-2" onSubmit={handleFormSubmit}>
             <div className="relative flex-1 flex items-center">
               {/* Attachment Icon Button */}

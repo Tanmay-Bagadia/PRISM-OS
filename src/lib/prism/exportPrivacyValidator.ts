@@ -11,7 +11,7 @@ export interface ValidateExportOptions {
   rawContent?: string;
 }
 
-const EXTRA_SENSITIVE_PATTERNS: ReadonlyArray<{
+export const EXTRA_SENSITIVE_PATTERNS: ReadonlyArray<{
   code: string;
   pattern: RegExp;
   message: string;
@@ -134,15 +134,13 @@ function checkStructuralIntegrity(payload: FormattedSharePayload): ExportValidat
   return findings;
 }
 
-function checkKnownRedactionMapLeaks(
-  combinedText: string,
-  decodedText: string,
+export function countRedactionMapLeaks(
+  targets: ReadonlyArray<string>,
   redactionMap?: Record<string, string>
-): ExportValidationFinding[] {
-  if (!redactionMap) return [];
+): number {
+  if (!redactionMap || targets.length === 0) return 0;
 
-  const combinedLower = combinedText.toLowerCase();
-  const decodedLower = decodedText.toLowerCase();
+  const lowerTargets = targets.map((t) => t.toLowerCase());
   let leakCount = 0;
 
   for (const rawKey of Object.keys(redactionMap)) {
@@ -151,18 +149,27 @@ function checkKnownRedactionMapLeaks(
 
     if (trimmed.length === 2) {
       const wordRe = new RegExp(`\\b${escapeRegExp(trimmed)}\\b`, 'i');
-      if (wordRe.test(combinedText) || wordRe.test(decodedText)) {
+      if (targets.some((t) => wordRe.test(t))) {
         leakCount += 1;
       }
       continue;
     }
 
     const needle = trimmed.toLowerCase();
-    if (combinedLower.includes(needle) || decodedLower.includes(needle)) {
+    if (lowerTargets.some((t) => t.includes(needle))) {
       leakCount += 1;
     }
   }
 
+  return leakCount;
+}
+
+function checkKnownRedactionMapLeaks(
+  combinedText: string,
+  decodedText: string,
+  redactionMap?: Record<string, string>
+): ExportValidationFinding[] {
+  const leakCount = countRedactionMapLeaks([combinedText, decodedText], redactionMap);
   if (leakCount === 0) return [];
   return [
     {
@@ -253,6 +260,20 @@ export function validateExportPayload(options: ValidateExportOptions): ExportVal
     findings.push(...checkKnownRedactionMapLeaks(combinedText, decodedText, redactionMap));
     findings.push(...checkSensitivePatterns(combinedText, decodedText));
     findings.push(...checkRawPassageLeaks(payload.bodyText, decodedBodyText, rawContent));
+
+    const hasRawContent = Boolean(rawContent?.trim());
+    const hasRedactionMap = Boolean(
+      redactionMap && Object.keys(redactionMap).some((k) => k.trim().length > 0)
+    );
+    if (!hasRawContent && !hasRedactionMap) {
+      findings.push({
+        category: 'STRUCTURAL',
+        code: 'MISSING_VALIDATION_CONTEXT',
+        message:
+          'Both rawContent and redactionMap were empty or omitted; only generic pattern checks ran.',
+        severity: 'warn',
+      });
+    }
 
     const hasBlock = findings.some((f) => f.severity === 'block');
     return {

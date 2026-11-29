@@ -31,6 +31,12 @@ const IGNORED_KEYS = new Set([
   'org',
 ]);
 
+const IGNORED_KEY_PATTERN = /\b(?:npi|ein|tax|routing|account|ssn|mrn|passport)\b/;
+
+function isIgnoredKey(normalized: string): boolean {
+  return !normalized || IGNORED_KEYS.has(normalized) || IGNORED_KEY_PATTERN.test(normalized);
+}
+
 const MULTIPLIERS: Record<string, number> = {
   k: 1_000,
   K: 1_000,
@@ -41,7 +47,7 @@ const MULTIPLIERS: Record<string, number> = {
 };
 
 const ORG_PATTERN =
-  /\b[A-Z][A-Za-z0-9&.-]*(?:\s+[A-Z][A-Za-z0-9&.-]*)*\s+(?:Inc\.?|LLC|Ltd\.?|Corp\.?|Corporation|Co\.?|LP|LLP|GmbH|PLC)\b/g;
+  /\b[A-Z][A-Za-z0-9&.,'-]*[ \t]+(?:[A-Za-z0-9&.,'-]+[ \t]+){0,5}(?:Pvt\.?\s*Ltd\.?|Inc\.?|LLC|Ltd\.?|Corp\.?|Corporation|Co\.?|LP|LLP|GmbH|PLC|Labs|Systems|Bank|Partners|Technologies|Ventures)\b/g;
 
 function normalizeLabel(label: string): string {
   return label
@@ -64,6 +70,8 @@ function isDateOrIdentifier(raw: string): boolean {
   return (
     /^\d{1,4}[\/\-]\d{1,2}[\/\-]\d{1,4}$/.test(trimmed) ||
     /^\d{3}[-\s]\d{2}[-\s]\d{4}$/.test(trimmed) ||
+    /^\d{2}-\d{7}$/.test(trimmed) ||
+    /^\d{9,12}$/.test(trimmed) ||
     /^(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$/.test(trimmed) ||
     /^(?:\d{4}[-\s]?){3}\d{4}$/.test(trimmed)
   );
@@ -220,7 +228,7 @@ function extractRatiosFromText(text: string): Array<Omit<SubjectRatio, 'ratioKey
 
   for (const { label, rawValue } of candidates) {
     const normalized = normalizeLabel(label);
-    if (!normalized || IGNORED_KEYS.has(normalized)) continue;
+    if (isIgnoredKey(normalized)) continue;
 
     // Check for multi-line Numerator / Denominator pairs
     if (normalized === 'numerator' || normalized.endsWith(' numerator')) {
@@ -419,7 +427,7 @@ function parseJsonReferenceData(
         const rawLabel = String(
           record.label ?? record.name ?? record.metric ?? record.kpi ?? ''
         ).trim();
-        if (!rawLabel) continue;
+        if (!rawLabel || isIgnoredKey(normalizeLabel(rawLabel))) continue;
 
         const targetRaw =
           record.targetValue ?? record.target ?? record.value ?? record.benchmark;
@@ -468,7 +476,7 @@ function parseJsonReferenceData(
     } else if (parsed && typeof parsed === 'object') {
       for (const [key, val] of Object.entries(parsed as Record<string, unknown>)) {
         const label = cleanLabel(key);
-        if (!label) continue;
+        if (!label || isIgnoredKey(normalizeLabel(label))) continue;
 
         if (typeof val === 'number' && Number.isFinite(val)) {
           items.push({ label, targetValue: val, unit: '' });
@@ -544,7 +552,7 @@ function parseDelimitedRow(
   const rawLabel = cells[cols.labelIdx];
   if (!rawLabel) return null;
   const label = cleanLabel(rawLabel);
-  if (!label || IGNORED_KEYS.has(normalizeLabel(label))) return null;
+  if (!label || isIgnoredKey(normalizeLabel(label))) return null;
 
   const unitCell = cols.unitIdx >= 0 ? cells[cols.unitIdx] : undefined;
   let unit = unitCell ? unitCell.trim() : '';
@@ -678,7 +686,7 @@ export function parseUserReferenceData(
     const kvMatch = line.match(/^(?:[-*•]\s*)?([^:—]+?)\s*(?::|—)\s*(.+)$/);
     if (kvMatch && kvMatch[1] && kvMatch[2]) {
       const label = cleanLabel(kvMatch[1]);
-      if (!label || IGNORED_KEYS.has(normalizeLabel(label))) continue;
+      if (!label || isIgnoredKey(normalizeLabel(label))) continue;
       const parsed = parseAnnotatedBenchmarkValue(kvMatch[2]);
       if (parsed) {
         pushUnique({ label, ...parsed });
@@ -695,12 +703,26 @@ export function parseUserReferenceData(
 
 function sanitizeTextForCloud(text: string): string {
   if (!text) return '';
-  return scrubPII(text).replace(ORG_PATTERN, '[ORG_REDACTED]').trim();
+  return scrubPII(text)
+    .replace(ORG_PATTERN, '[ORG_REDACTED]')
+    .replace(
+      /\b(Founder|CEO|CFO|CTO|Executive|Author|Manager|Prepared\s+by|Approved\s+by)\s*:\s*(?:(?:Dr|Mr|Ms|Mrs|Prof)\.\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*/gi,
+      '$1: [NAME_REDACTED]'
+    )
+    .replace(
+      /\b(?:Dr|Mr|Ms|Mrs|Prof)\.\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*/g,
+      '[NAME_REDACTED]'
+    )
+    .replace(
+      /\b(for|at|by|from|For|At|By|From)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\b/g,
+      '$1 [NAME_REDACTED]'
+    )
+    .trim();
 }
 
 function sanitizeUnitForCloud(unit: string): string {
   if (!unit) return '';
-  return unit.replace(/[$€£¥]/g, '').trim();
+  return unit.replace(/[$€£¥₹]|\bINR\b/gi, '').trim();
 }
 
 function sanitizeLabelForCloud(label: string, fallback: string): string {

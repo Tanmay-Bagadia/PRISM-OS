@@ -4,9 +4,134 @@ const DB_NAME = 'prism_local_vault';
 const STORE_NAME = 'sessions';
 const FOLDERS_STORE = 'folders';
 const DB_VERSION = 2;
+const VAULT_KEY_STORAGE = 'prism_vault_aes_key_v1';
 
-const memoryVault = new Map<string, VaultSession>();
+interface EncryptedSessionFields {
+  v: 1;
+  iv: string;
+  ct: string;
+}
+
+type StoredVaultSession = VaultSession & { _encrypted?: EncryptedSessionFields };
+
+const memoryVault = new Map<string, StoredVaultSession>();
 const memoryFolders = new Map<string, VaultFolder>();
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]!);
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function getVaultCryptoKey(createIfMissing: boolean): Promise<CryptoKey | null> {
+  if (
+    typeof crypto === 'undefined' ||
+    !crypto.subtle ||
+    !crypto.getRandomValues ||
+    typeof window === 'undefined' ||
+    !window.localStorage
+  ) {
+    return null;
+  }
+
+  try {
+    const existing = window.localStorage.getItem(VAULT_KEY_STORAGE);
+    if (existing) {
+      const raw = base64ToBytes(existing);
+      if (raw.length === 32) {
+        return await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, [
+          'encrypt',
+          'decrypt',
+        ]);
+      }
+    }
+
+    if (!createIfMissing) return null;
+
+    const raw = crypto.getRandomValues(new Uint8Array(32));
+    window.localStorage.setItem(VAULT_KEY_STORAGE, bytesToBase64(raw));
+    return await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, [
+      'encrypt',
+      'decrypt',
+    ]);
+  } catch {
+    return null;
+  }
+}
+
+async function encryptSession(session: VaultSession): Promise<StoredVaultSession> {
+  const key = await getVaultCryptoKey(true);
+  if (!key) return { ...session };
+
+  try {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const sensitivePayload = JSON.stringify({
+      rawSnippet: session.rawSnippet,
+      hydratedReport: session.hydratedReport,
+      ...(session.redactionMap !== undefined ? { redactionMap: session.redactionMap } : {}),
+    });
+    const encoded = new TextEncoder().encode(sensitivePayload);
+    const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+
+    const { rawSnippet: _r, hydratedReport: _h, redactionMap: _m, ...safeMeta } = session;
+    return {
+      ...safeMeta,
+      rawSnippet: '',
+      hydratedReport: '',
+      _encrypted: {
+        v: 1,
+        iv: bytesToBase64(iv),
+        ct: bytesToBase64(new Uint8Array(cipherBuf)),
+      },
+    };
+  } catch {
+    return { ...session };
+  }
+}
+
+async function decryptSession(stored: StoredVaultSession): Promise<VaultSession> {
+  if (!stored._encrypted) return stored;
+
+  const { _encrypted, ...base } = stored;
+  if (_encrypted.v !== 1 || !_encrypted.iv || !_encrypted.ct) {
+    return { ...base, rawSnippet: base.rawSnippet ?? '', hydratedReport: base.hydratedReport ?? '' };
+  }
+
+  const key = await getVaultCryptoKey(false);
+  if (!key) {
+    return { ...base, rawSnippet: '', hydratedReport: '' };
+  }
+
+  try {
+    const iv = base64ToBytes(_encrypted.iv);
+    const ct = base64ToBytes(_encrypted.ct);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    const parsed = JSON.parse(new TextDecoder().decode(plainBuf)) as {
+      rawSnippet?: string;
+      hydratedReport?: string;
+      redactionMap?: Record<string, string>;
+    };
+    return {
+      ...base,
+      rawSnippet: parsed.rawSnippet ?? '',
+      hydratedReport: parsed.hydratedReport ?? '',
+      ...(parsed.redactionMap !== undefined ? { redactionMap: parsed.redactionMap } : {}),
+    };
+  } catch {
+    return { ...base, rawSnippet: '', hydratedReport: '' };
+  }
+}
 
 function openDb(): Promise<IDBDatabase | null> {
   if (typeof window === 'undefined' || !window.indexedDB) {
@@ -76,26 +201,40 @@ function withStore<T>(
 
 /** Persist or update a session strictly on-device. */
 export async function saveVaultSession(session: VaultSession): Promise<void> {
+  const stored = await encryptSession(session);
   await withStore(
     STORE_NAME,
     'readwrite',
-    (store) => store.put(session),
+    (store) => store.put(stored),
     () => {
-      memoryVault.set(session.id, session);
-      return session.id;
+      memoryVault.set(stored.id, stored);
+      return stored.id;
     },
   );
 }
 
-/** List all locally stored sessions, sorted newest-first by timestamp. */
-export async function listVaultSessions(): Promise<VaultSession[]> {
-  const sessions = await withStore<VaultSession[]>(
+/** Retrieve and decrypt a single locally stored session by ID. */
+export async function getVaultSession(id: string): Promise<VaultSession | null> {
+  const stored = await withStore<StoredVaultSession | undefined>(
     STORE_NAME,
     'readonly',
-    (store) => store.getAll() as IDBRequest<VaultSession[]>,
+    (store) => store.get(id) as IDBRequest<StoredVaultSession | undefined>,
+    () => memoryVault.get(id),
+  );
+  if (!stored) return null;
+  return decryptSession(stored);
+}
+
+/** List all locally stored sessions, sorted newest-first by timestamp. */
+export async function listVaultSessions(): Promise<VaultSession[]> {
+  const storedSessions = await withStore<StoredVaultSession[]>(
+    STORE_NAME,
+    'readonly',
+    (store) => store.getAll() as IDBRequest<StoredVaultSession[]>,
     () => Array.from(memoryVault.values()),
   );
-  return [...sessions].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  const decrypted = await Promise.all(storedSessions.map(decryptSession));
+  return decrypted.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
 /** Delete a single session by ID from the local vault. */

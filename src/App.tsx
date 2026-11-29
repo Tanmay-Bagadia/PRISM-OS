@@ -122,6 +122,8 @@ export const App: React.FC = () => {
     showReceiptLink?: boolean;
   } | null>(null);
   const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [sessionKey, setSessionKey] = React.useState(0);
+  const runEpochRef = React.useRef(0);
 
   const showToast = (
     msg: string,
@@ -240,7 +242,18 @@ export const App: React.FC = () => {
       const records: CachedBlueprintRecord[] = [];
       snap.forEach((docSnap) => {
         const data = docSnap.data();
-        if (data && data.schema === 'prism-blueprint-v1' && Array.isArray(data.steps)) {
+        const hasValidSteps =
+          Array.isArray(data?.steps) &&
+          data.steps.every(
+            (s: unknown) =>
+              Boolean(s && typeof s === 'object' && typeof (s as { action?: unknown }).action === 'string')
+          );
+        if (
+          data &&
+          data.schema === 'prism-blueprint-v1' &&
+          typeof data.goal === 'string' &&
+          hasValidSteps
+        ) {
           records.push({
             topologyHash: docSnap.id,
             blueprint: data as ReasoningBlueprint,
@@ -291,6 +304,9 @@ export const App: React.FC = () => {
 
   // ─── Clear Workspace / New Session ────────────────────────────────────
   const handleClearSession = () => {
+    runEpochRef.current += 1;
+    setSessionKey((k) => k + 1);
+    setSelectedFolderId(null);
     setFiles([]);
     setActiveFileId('');
     setPrompt('');
@@ -359,6 +375,7 @@ export const App: React.FC = () => {
       return;
     }
 
+    const epoch = ++runEpochRef.current;
     setIsRunning(true);
     setActiveStageIndex(0);
     setHydratedReport('');
@@ -382,6 +399,8 @@ export const App: React.FC = () => {
         referenceSourceTitle: benchmarkSourceTitle,
         onStageProgress: (stageIndex) => setActiveStageIndex(stageIndex),
       });
+
+      if (epoch !== runEpochRef.current) return;
 
       const cleanReport = cleanMarkdownFences(result.hydratedReport);
       const runRedactionMap = deriveFallbackRedactionMap(combinedRawContent, result.topology);
@@ -634,6 +653,7 @@ export const App: React.FC = () => {
 
       {/* Main Viewport Workspace */}
       <RelayWorkspace
+        sessionKey={sessionKey}
         files={files}
         activeFileId={activeFileId}
         onSelectFile={setActiveFileId}

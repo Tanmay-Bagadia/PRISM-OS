@@ -69,13 +69,13 @@ const ORG_LABEL_RE =
   /\b(Company|Organization|Org|Disclosing Party|Receiving Party|Employer|Provider|Hospital|Clinic|Vendor|Institution)[ \t]*:[ \t]*([A-Z][A-Za-z0-9&.,'’-]+(?:[ \t]+[A-Z0-9][A-Za-z0-9&.,'’-]*){0,5})/g;
 
 const PERSON_LABEL_RE =
-  /\b(Patient(?:[ \t]+Name)?|Client|Customer|Employee(?:[ \t]+Name)?|Doctor|Physician|Attending(?:[ \t]+Physician)?|Signatory|Subject|Target|CFO|CEO|CTO|Name|Filed[ \t]+By|Inventor)[ \t]*:[ \t]*([A-Z][a-zA-Z.'-]+(?:[ \t]+[A-Z][a-zA-Z.'-]+){1,3})/g;
+  /\b(Patient(?:[ \t]+Name)?|Client|Customer|Employee(?:[ \t]+Name)?|Doctor|Physician|Attending(?:[ \t]+Physician)?|Signatory|Subject|Target|CFO|CEO|CTO|Name|Filed[ \t]+By|Inventor)[ \t]*:[ \t]*([A-Z][a-zA-Z.'-]+(?:[ \t]+[A-Z][a-zA-Z.'-]+){0,3})/g;
 
 const ORG_SUFFIX_RE =
   /\b[A-Z][A-Za-z0-9&.'-]*(?:[ \t]+[A-Z][A-Za-z0-9&.'-]*){0,4}[ \t]+(?:Pvt\.?[ \t]*Ltd\.?|Inc\.?|LLC|Ltd\.?|Corp\.?|Corporation|LLP|LP|Therapeutics|Technologies|Robotics|Hospital|Clinic|Labs)\b/g;
 
 const TITLE_PERSON_RE =
-  /\b(?:Dr|Mr|Mrs|Ms|Prof)\.[ \t]+[A-Z][a-z]+(?:[ \t]+[A-Z][a-z]+){1,2}\b/g;
+  /\b(?:Dr|Mr|Mrs|Ms|Prof)\.?[ \t]+[A-Z][a-zA-Z'-]+(?:[ \t]+[A-Z][a-zA-Z'-]+){0,2}\b/g;
 
 const CONTACT_RULES: ReadonlyArray<{ pattern: RegExp; placeholder: string }> = [
   {
@@ -88,7 +88,7 @@ const CONTACT_RULES: ReadonlyArray<{ pattern: RegExp; placeholder: string }> = [
   },
   {
     pattern:
-      /\b\d{1,5}\s+[A-Za-z0-9\s.]+,\s*[A-Za-z\s]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?\b/g,
+      /\b\d{1,5}[ \t]+[^\n,]{1,80},[ \t]*[A-Za-z][^\n,]{0,40},[ \t]*[A-Z]{2}[ \t]+\d{5}(?:-\d{4})?\b/g,
     placeholder: '[REDACTED_ADDRESS]',
   },
 ];
@@ -134,6 +134,28 @@ function indexToTag(index: number): string {
 
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function replaceRemainingEntities(
+  input: string,
+  entries: Iterable<[string, string]>,
+  counts: RedactionCounts
+): string {
+  const sorted = Array.from(entries).sort(([a], [b]) => b.length - a.length);
+  let text = input;
+  for (const [rawEntity, tag] of sorted) {
+    const escaped = escapeRegExp(rawEntity);
+    const hasWordStart = /^[A-Za-z0-9]/.test(rawEntity);
+    const hasWordEnd = /[A-Za-z0-9]$/.test(rawEntity);
+    const patternStr = `${hasWordStart ? '\\b' : ''}${escaped}${hasWordEnd ? '\\b' : ''}`;
+    const flags = rawEntity.length >= 3 ? 'gi' : 'g';
+    const re = new RegExp(patternStr, flags);
+    text = text.replace(re, () => {
+      counts.names += 1;
+      return tag;
+    });
+  }
+  return text;
 }
 
 function applyRuleSet(
@@ -282,20 +304,8 @@ export function buildRedactedDocument(
     });
 
     // 4f. Second pass: replace any remaining occurrences of discovered names/orgs
-    for (const [rawOrg, tag] of orgMap.entries()) {
-      const re = new RegExp(`\\b${escapeRegExp(rawOrg)}\\b`, 'g');
-      text = text.replace(re, () => {
-        counts.names += 1;
-        return tag;
-      });
-    }
-    for (const [rawPerson, tag] of personMap.entries()) {
-      const re = new RegExp(`\\b${escapeRegExp(rawPerson)}\\b`, 'g');
-      text = text.replace(re, () => {
-        counts.names += 1;
-        return tag;
-      });
-    }
+    text = replaceRemainingEntities(text, orgMap.entries(), counts);
+    text = replaceRemainingEntities(text, personMap.entries(), counts);
   }
 
   counts.total = counts.names + counts.ids + counts.contact + counts.financial;
