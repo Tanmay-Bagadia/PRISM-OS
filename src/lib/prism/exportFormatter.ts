@@ -19,12 +19,55 @@ const MASK_ALL_CONFIG = {
   maskFinancial: true,
 } as const;
 
-const TRUNCATION_NOTICE = '...\n\n[Full report copied to clipboard]';
+const TRUNCATION_NOTICE =
+  '...\n\n[Report exceeds URL length limit — copy full text or download local file]';
 const MAX_SHARE_URL_LENGTH = 1900;
 const MAX_RAW_BODY_CHARS = 1200;
+const MAX_URL_SUBJECT_CHARS = 160;
+
+const EXTRA_SENSITIVE_RULES: ReadonlyArray<{ pattern: RegExp; replacement: string }> = [
+  {
+    pattern: /(?:₹|INR|Rs\.?)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:crore|cr|lakh|lakhs|k|m|b))?/gi,
+    replacement: '[REDACTED_AMOUNT]',
+  },
+  {
+    pattern: /\b(?:USD|EUR|GBP|CAD|AUD|CHF|SGD|AED)\s*\d[\d,]*(?:\.\d+)?\b/gi,
+    replacement: '[REDACTED_AMOUNT]',
+  },
+  {
+    pattern: /\b\d[\d,]*(?:\.\d+)?\s+(?:dollars|euros|pounds|rupees)\b/gi,
+    replacement: '[REDACTED_AMOUNT]',
+  },
+  {
+    pattern: /\+\d{1,3}[\s.-]?\d{3,5}[\s.-]?\d{3,6}\b/g,
+    replacement: '[REDACTED_PHONE]',
+  },
+  {
+    pattern: /\b[A-Z]{5}\d{4}[A-Z]\b/g,
+    replacement: '[REDACTED_ID]',
+  },
+  {
+    pattern: /\b\d{4}\s\d{4}\s\d{4}\b/g,
+    replacement: '[REDACTED_ID]',
+  },
+  {
+    pattern: /\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b/g,
+    replacement: '[REDACTED_DATE]',
+  },
+];
 
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function safeDecodeSequences(text: string): string {
+  return text.replace(/(?:%[0-9A-Fa-f]{2})+/g, (seq) => {
+    try {
+      return decodeURIComponent(seq);
+    } catch {
+      return seq;
+    }
+  });
 }
 
 function applyRedactionMap(
@@ -35,17 +78,36 @@ function applyRedactionMap(
     return { text: input, count: 0 };
   }
 
-  let text = input;
+  let text = safeDecodeSequences(input);
   let count = 0;
 
   for (const [rawEntity, token] of sortedEntries) {
-    const re = new RegExp(escapeRegExp(rawEntity), 'g');
+    const escaped = escapeRegExp(rawEntity);
+    const hasWordStart = /^[A-Za-z0-9]/.test(rawEntity);
+    const hasWordEnd = /[A-Za-z0-9]$/.test(rawEntity);
+    const patternStr = `${hasWordStart ? '\\b' : ''}${escaped}${hasWordEnd ? '\\b' : ''}`;
+    const flags = rawEntity.length >= 3 ? 'gi' : 'g';
+    const re = new RegExp(patternStr, flags);
     text = text.replace(re, () => {
       count += 1;
       return token;
     });
   }
 
+  return { text, count };
+}
+
+function scrubExtraSensitivePatterns(input: string): { text: string; count: number } {
+  if (!input) return { text: input, count: 0 };
+  let text = input;
+  let count = 0;
+  for (const rule of EXTRA_SENSITIVE_RULES) {
+    const re = new RegExp(rule.pattern.source, rule.pattern.flags);
+    text = text.replace(re, () => {
+      count += 1;
+      return rule.replacement;
+    });
+  }
   return { text, count };
 }
 
@@ -60,21 +122,17 @@ function stripMarkdownToPlainText(input: string): string {
   const cleanedLines: string[] = [];
 
   for (const rawLine of lines) {
-    // Drop markdown table separator lines (e.g. | --- | :---: |)
     if (/^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/.test(rawLine)) {
       continue;
     }
 
     let line = rawLine
-      // Strip ATX headings
       .replace(/^\s{0,3}#{1,6}\s+/, '')
-      // Strip bold/italic emphasis without touching underscores in tokens like Organization_A
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/__([^_]+)__/g, '$1')
       .replace(/\*\*/g, '')
       .replace(/`/g, '');
 
-    // Convert markdown table pipes to clean plain-text columns
     if (line.includes('|')) {
       line = line
         .replace(/^\s*\|/, '')
@@ -96,16 +154,11 @@ function stripMarkdownToPlainText(input: string): string {
 
 function formatSections(
   header: string,
-  title: string,
   report: string,
   benchmarkFindings?: BenchmarkFinding[],
   metricDeltas?: MetricDelta[]
 ): string {
   const sections: string[] = [header];
-
-  if (title.trim()) {
-    sections.push(title.trim());
-  }
 
   if (report.trim()) {
     sections.push(report.trim());
@@ -129,15 +182,15 @@ function formatSections(
   return sections.join('\n\n').trim();
 }
 
-function buildTruncatedEncodedUrl(
+function buildBoundedShareUrl(
   urlPrefix: string,
   rawText: string,
   maxRawChars: number,
   maxTotalUrlLength: number
-): string {
+): { url: string; oversized: boolean } {
   const fullEncoded = urlPrefix + encodeURIComponent(rawText);
   if (rawText.length <= maxRawChars && fullEncoded.length <= maxTotalUrlLength) {
-    return fullEncoded;
+    return { url: fullEncoded, oversized: false };
   }
 
   let high = Math.min(rawText.length, Math.max(0, maxRawChars - TRUNCATION_NOTICE.length));
@@ -156,7 +209,7 @@ function buildTruncatedEncodedUrl(
     }
   }
 
-  return best;
+  return { url: best, oversized: true };
 }
 
 /**
@@ -166,9 +219,9 @@ function buildTruncatedEncodedUrl(
 export function buildExportPayload(options: BuildExportPayloadOptions): FormattedSharePayload {
   const {
     mode,
-    title,
-    hydratedReport,
-    redactionMap,
+    title = '',
+    hydratedReport = '',
+    redactionMap = {},
     benchmarkFindings = [],
     metricDeltas = [],
   } = options;
@@ -179,7 +232,7 @@ export function buildExportPayload(options: BuildExportPayloadOptions): Formatte
 
   if (mode === 'MASKED_SAFE') {
     const sortedEntries = Object.entries(redactionMap)
-      .filter(([key]) => key.length > 0)
+      .filter(([key]) => key.trim().length > 0)
       .sort(([a], [b]) => b.length - a.length);
 
     const scrub = (value: string): string => {
@@ -208,7 +261,6 @@ export function buildExportPayload(options: BuildExportPayloadOptions): Formatte
 
     const assembledBody = formatSections(
       '[PRISM-OS • ZERO-PII MASKED BRIEF]',
-      scrubbedTitle,
       scrubbedReport,
       scrubbedFindings,
       scrubbedDeltas
@@ -216,10 +268,17 @@ export function buildExportPayload(options: BuildExportPayloadOptions): Formatte
 
     const subjectRedaction = buildRedactedDocument(scrubbedTitle, null, MASK_ALL_CONFIG);
     const bodyRedaction = buildRedactedDocument(assembledBody, null, MASK_ALL_CONFIG);
+    const subjectExtra = scrubExtraSensitivePatterns(subjectRedaction.redactedText);
+    const bodyExtra = scrubExtraSensitivePatterns(bodyRedaction.redactedText);
 
-    maskedEntityCount += subjectRedaction.counts.total + bodyRedaction.counts.total;
-    subject = subjectRedaction.redactedText;
-    bodyText = bodyRedaction.redactedText;
+    maskedEntityCount +=
+      subjectRedaction.counts.total +
+      bodyRedaction.counts.total +
+      subjectExtra.count +
+      bodyExtra.count;
+
+    subject = subjectExtra.text;
+    bodyText = bodyExtra.text;
   } else {
     const cleanReport = stripMarkdownToPlainText(hydratedReport);
     const cleanFindings: BenchmarkFinding[] = benchmarkFindings.map((f) => ({
@@ -234,15 +293,19 @@ export function buildExportPayload(options: BuildExportPayloadOptions): Formatte
 
     bodyText = formatSections(
       '[PRISM-OS • CONFIDENTIAL UNMASKED BRIEF]',
-      subject,
       cleanReport,
       cleanFindings,
       cleanDeltas
     );
   }
 
-  const gmailPrefix = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(subject)}&body=`;
-  const gmailComposeUrl = buildTruncatedEncodedUrl(
+  const boundedUrlSubject =
+    subject.length > MAX_URL_SUBJECT_CHARS
+      ? `${subject.slice(0, MAX_URL_SUBJECT_CHARS - 3).trimEnd()}...`
+      : subject;
+
+  const gmailPrefix = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(boundedUrlSubject)}&body=`;
+  const gmailResult = buildBoundedShareUrl(
     gmailPrefix,
     bodyText,
     MAX_RAW_BODY_CHARS,
@@ -250,11 +313,11 @@ export function buildExportPayload(options: BuildExportPayloadOptions): Formatte
   );
 
   const waPrefix = 'https://api.whatsapp.com/send?text=';
-  const waRawText = `${subject}\n\n${bodyText}`;
-  const whatsappShareUrl = buildTruncatedEncodedUrl(
+  const waRawText = `${boundedUrlSubject}\n\n${bodyText}`;
+  const waResult = buildBoundedShareUrl(
     waPrefix,
     waRawText,
-    MAX_RAW_BODY_CHARS + subject.length + 2,
+    MAX_RAW_BODY_CHARS + boundedUrlSubject.length + 2,
     MAX_SHARE_URL_LENGTH
   );
 
@@ -264,7 +327,9 @@ export function buildExportPayload(options: BuildExportPayloadOptions): Formatte
     bodyText,
     maskedEntityCount,
     characterCount: bodyText.length,
-    gmailComposeUrl,
-    whatsappShareUrl,
+    gmailComposeUrl: gmailResult.url,
+    whatsappShareUrl: waResult.url,
+    isGmailOversized: gmailResult.oversized,
+    isWhatsappOversized: waResult.oversized,
   };
 }

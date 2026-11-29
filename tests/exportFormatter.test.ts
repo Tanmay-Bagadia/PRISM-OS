@@ -16,6 +16,7 @@ Prepared for **Johnathan Mercer** and \`Dr. Elena Vance\` regarding **Project He
 | Metric | Value | Status |
 | --- | --- | --- |
 | Net Burn | $142,500.00 | Elevated |
+| India Opex | ₹12,50,000.00 | Reviewed |
 | Contact | elena.vance@acmebiolabs.com | Verified |
 
 Residual identifiers: SSN 123-45-6789, Card 4532-1190-8821-4401, Phone (415) 555-0192.`;
@@ -60,20 +61,18 @@ describe('buildExportPayload', () => {
     expect(payload.maskedEntityCount).toBeGreaterThan(0);
     expect(payload.characterCount).toBe(payload.bodyText.length);
 
-    // Zero raw PII from redactionMap
     for (const rawPii of Object.keys(SAMPLE_REDACTION_MAP)) {
       expect(payload.subject).not.toContain(rawPii);
       expect(payload.bodyText).not.toContain(rawPii);
     }
 
-    // Clean Stage 1 tokens preserved
     expect(payload.bodyText).toContain('Organization_A');
     expect(payload.bodyText).toContain('Person_A');
     expect(payload.bodyText).toContain('Person_B');
     expect(payload.bodyText).toContain('[REDACTED]');
 
-    // Zero residual currency, SSN, email, card, or phone tokens
     expect(payload.bodyText).not.toContain('$142,500.00');
+    expect(payload.bodyText).not.toContain('₹12,50,000.00');
     expect(payload.bodyText).not.toContain('$120,000.00');
     expect(payload.bodyText).not.toContain('$95,000.00');
     expect(payload.bodyText).not.toContain('123-45-6789');
@@ -81,11 +80,35 @@ describe('buildExportPayload', () => {
     expect(payload.bodyText).not.toContain('4532-1190-8821-4401');
     expect(payload.bodyText).not.toContain('(415) 555-0192');
 
-    // Noisy markdown syntax stripped
     expect(payload.bodyText).not.toContain('**');
     expect(payload.bodyText).not.toContain('`');
     expect(payload.bodyText).not.toMatch(/^#\s/m);
     expect(payload.bodyText).not.toContain('---');
+    // Subject should not be duplicated inside bodyText
+    expect(payload.bodyText).not.toContain(payload.subject);
+  });
+
+  it('handles overlapping redaction patterns, word boundaries, and ISO/INR/EUR currencies', () => {
+    const payload = buildExportPayload({
+      mode: 'MASKED_SAFE',
+      title: 'Brief for acme biolabs inc.',
+      hydratedReport:
+        'Entity: ACME BIOLABS INC. | Subsidiary: Acme | Analysis by Ana | Budget: INR 5,00,000, USD 12,000, Rs. 25,000 and €450.00.',
+      redactionMap: {
+        Acme: 'Organization_Short',
+        'Acme BioLabs Inc.': 'Organization_A',
+        Ana: 'Person_A',
+      },
+    });
+
+    expect(payload.bodyText).toContain('Organization_A');
+    expect(payload.bodyText).toContain('Organization_Short');
+    expect(payload.bodyText).toContain('Analysis by Person_A');
+    expect(payload.bodyText).not.toMatch(/acme/i);
+    expect(payload.bodyText).not.toContain('INR 5,00,000');
+    expect(payload.bodyText).not.toContain('USD 12,000');
+    expect(payload.bodyText).not.toContain('Rs. 25,000');
+    expect(payload.bodyText).not.toContain('€450.00');
   });
 
   it('preserves full local details, citations, and deltas in UNMASKED_LOCAL mode', () => {
@@ -110,7 +133,7 @@ describe('buildExportPayload', () => {
     );
   });
 
-  it('generates properly encoded Gmail and WhatsApp URLs within safe browser limits', () => {
+  it('generates properly encoded Gmail and WhatsApp URLs and flags oversized reports', () => {
     const longReport = Array.from(
       { length: 60 },
       (_, idx) => `Finding ${idx + 1}: Organization_A operating ratio remained stable during review.`
@@ -118,7 +141,7 @@ describe('buildExportPayload', () => {
 
     const payload = buildExportPayload({
       mode: 'MASKED_SAFE',
-      title: 'Long Brief & Summary',
+      title: 'Long Brief & Summary — 日本語テスト',
       hydratedReport: longReport,
       redactionMap: SAMPLE_REDACTION_MAP,
     });
@@ -127,13 +150,38 @@ describe('buildExportPayload', () => {
       true
     );
     expect(payload.whatsappShareUrl.startsWith('https://api.whatsapp.com/send?text=')).toBe(true);
+    expect(payload.isGmailOversized).toBe(true);
+    expect(payload.isWhatsappOversized).toBe(true);
 
     expect(payload.gmailComposeUrl.length).toBeLessThanOrEqual(1900);
     expect(payload.whatsappShareUrl.length).toBeLessThanOrEqual(1900);
 
     const decodedGmail = decodeURIComponent(payload.gmailComposeUrl.split('&body=')[1] ?? '');
     const decodedWa = decodeURIComponent(payload.whatsappShareUrl.split('text=')[1] ?? '');
-    expect(decodedGmail).toContain('[Full report copied to clipboard]');
-    expect(decodedWa).toContain('[Full report copied to clipboard]');
+    expect(decodedGmail).toContain('Report exceeds URL length limit');
+    expect(decodedWa).toContain('Report exceeds URL length limit');
+  });
+
+  it('handles empty reports and preserves Unicode & newlines in short share URLs', () => {
+    const emptyPayload = buildExportPayload({
+      mode: 'MASKED_SAFE',
+      title: '',
+      hydratedReport: '',
+      redactionMap: {},
+    });
+    expect(emptyPayload.subject).toBe('PRISM-OS Brief');
+    expect(emptyPayload.isGmailOversized).toBe(false);
+
+    const shortPayload = buildExportPayload({
+      mode: 'MASKED_SAFE',
+      title: 'Brief & Review — Résumé',
+      hydratedReport: 'Line 1: Status OK\nLine 2: Ratio 1.4x',
+      redactionMap: {},
+    });
+    expect(shortPayload.isGmailOversized).toBe(false);
+    expect(shortPayload.isWhatsappOversized).toBe(false);
+    expect(decodeURIComponent(shortPayload.gmailComposeUrl.split('&body=')[1] ?? '')).toContain(
+      'Line 1: Status OK\nLine 2: Ratio 1.4x'
+    );
   });
 });

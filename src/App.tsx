@@ -101,6 +101,11 @@ export const App: React.FC = () => {
   const [vaultFolders, setVaultFolders] = React.useState<VaultFolder[]>([]);
   const [selectedFolderId, setSelectedFolderId] = React.useState<string | null>(null);
   const [lastSavedSessionId, setLastSavedSessionId] = React.useState<string | null>(null);
+  const [activeRunId, setActiveRunId] = React.useState<string | null>(null);
+  const [exportSnapshot, setExportSnapshot] = React.useState<{
+    rawContent: string;
+    documentTitle: string;
+  } | null>(null);
   const [metricDeltas, setMetricDeltas] = React.useState<MetricDelta[]>([]);
   const [comparedSession, setComparedSession] = React.useState<VaultSession | null>(null);
   const [comparisonLabel, setComparisonLabel] = React.useState<string | null>(null);
@@ -301,6 +306,9 @@ export const App: React.FC = () => {
     setBenchmarkTopology(null);
     setBenchmarkFindings([]);
     setIsPrivacyReceiptOpen(false);
+    setIsSafeExportOpen(false);
+    setActiveRunId(null);
+    setExportSnapshot(null);
     showToast('Workspace reset. Saved History & Trends preserved on-device.');
   };
 
@@ -350,6 +358,8 @@ export const App: React.FC = () => {
 
     setIsRunning(true);
     setActiveStageIndex(0);
+    setHydratedReport('');
+    setActiveRunId(`run_${Date.now()}`);
 
     const activeDevice = overrideDevice || device;
 
@@ -374,6 +384,10 @@ export const App: React.FC = () => {
       setTopology(result.topology);
       setBlueprint(result.blueprint);
       setHydratedReport(cleanReport);
+      setExportSnapshot({
+        rawContent: combinedRawContent,
+        documentTitle: validFiles[0]?.name || 'prism-document',
+      });
       setTelemetry(result.telemetry);
       setBenchmarkTopology(result.benchmarkTopology ?? null);
       setBenchmarkFindings(result.benchmarkFindings ?? []);
@@ -606,6 +620,7 @@ export const App: React.FC = () => {
         }}
         onClearSession={handleClearSession}
         hasActiveSession={hasActiveSession}
+        canExport={Boolean(hydratedReport.trim()) && !isRunning}
       />
 
       {/* Main Viewport Workspace */}
@@ -669,12 +684,12 @@ export const App: React.FC = () => {
       <SafeExportModal
         isOpen={isSafeExportOpen}
         onClose={() => setIsSafeExportOpen(false)}
-        rawContent={files
-          .map((f) => (files.length > 1 ? `=== FILE: ${f.name} ===\n${f.content.trim()}` : f.content.trim()))
-          .join('\n\n')}
+        activeRunId={activeRunId || lastSavedSessionId}
+        isPipelineRunning={isRunning}
+        rawContent={exportSnapshot?.rawContent ?? ''}
         hydratedReport={hydratedReport}
         topology={topology}
-        documentTitle={files[0]?.name || 'prism-document'}
+        documentTitle={exportSnapshot?.documentTitle || files[0]?.name || 'prism-document'}
         benchmarkFindings={benchmarkFindings}
         metricDeltas={metricDeltas}
       />

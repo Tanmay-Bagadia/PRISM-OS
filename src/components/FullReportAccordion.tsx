@@ -23,14 +23,20 @@ export const FullReportAccordion: React.FC<FullReportAccordionProps> = ({
   onOpenSafeExport,
 }) => {
   const [copied, setCopied] = React.useState(false);
+  const [isOpen, setIsOpen] = React.useState(false);
 
   if (!hydratedReport && !isRunning) return null;
 
-  const handleCopy = (e: React.MouseEvent) => {
+  const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(hydratedReport);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(hydratedReport);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard write errors in restricted contexts
+    }
   };
 
   const handleDownload = (e: React.MouseEvent) => {
@@ -41,7 +47,7 @@ export const FullReportAccordion: React.FC<FullReportAccordionProps> = ({
     link.href = url;
     link.download = `prism-hydrated-brief-${Date.now()}.md`;
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   /**
@@ -245,67 +251,81 @@ export const FullReportAccordion: React.FC<FullReportAccordionProps> = ({
 
   return (
     <section className="bg-white rounded-2xl border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] mb-12 overflow-hidden transition-all">
-      <details className="group">
-        <summary className="p-5 flex items-center justify-between cursor-pointer list-none select-none hover:bg-[#FAFAF9] transition-colors">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">
-              <FileText className="w-4 h-4 text-[#15803D]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-[#18181B]">
-                  Detailed Grounded Synthesis &amp; Dual-Grounding Table
-                </h3>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono bg-[#ECFDF5] text-[#15803D] px-2 py-0.5 rounded-full border border-[#A7F3D0]">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>Zero Cloud Bytes</span>
-                </span>
-              </div>
-              <p className="text-xs text-[#6B7280] mt-0.5">
-                Inspect complete Stage 3 markdown output and on-device token correlation.
-              </p>
-            </div>
+      <div className="p-5 flex items-center justify-between gap-3 hover:bg-[#FAFAF9] transition-colors">
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
+        >
+          <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#15803D] flex items-center justify-center shrink-0">
+            <FileText className="w-4 h-4 text-[#15803D]" />
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleCopy}
-              className="p-1.5 rounded-lg border border-[#E6E5E0] bg-white hover:bg-[#F4F4F5] text-[#6B7280] hover:text-[#18181B] transition-colors text-xs flex items-center gap-1"
-              title="Copy markdown report"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-[#15803D]" /> : <Copy className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
-            </button>
-            <button
-              onClick={handleDownload}
-              className="p-1.5 rounded-lg border border-[#E6E5E0] bg-white hover:bg-[#F4F4F5] text-[#6B7280] hover:text-[#18181B] transition-colors text-xs flex items-center gap-1"
-              title="Download report (.md)"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Export</span>
-            </button>
-            {onOpenSafeExport && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenSafeExport();
-                }}
-                className="px-2.5 py-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] transition-colors text-xs font-medium flex items-center gap-1 cursor-pointer"
-                title="Redact PII & Draft Local Action Letter"
-              >
-                <FileLock2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Safe to Export</span>
-              </button>
-            )}
-            <ChevronDown className="w-4 h-4 text-[#6B7280] group-open:rotate-180 transition-transform ml-1" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-[#18181B]">
+                Detailed Grounded Synthesis &amp; Dual-Grounding Table
+              </h3>
+              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono bg-[#ECFDF5] text-[#15803D] px-2 py-0.5 rounded-full border border-[#A7F3D0]">
+                <ShieldCheck className="w-3 h-3" />
+                <span>Zero Cloud Bytes</span>
+              </span>
+            </div>
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              Inspect complete Stage 3 markdown output and on-device token correlation.
+            </p>
           </div>
-        </summary>
+        </button>
 
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={isRunning || !hydratedReport.trim()}
+            onClick={(e) => void handleCopy(e)}
+            className="p-1.5 rounded-lg border border-[#E6E5E0] bg-white hover:bg-[#F4F4F5] text-[#6B7280] hover:text-[#18181B] disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-xs flex items-center gap-1 cursor-pointer"
+            title="Copy markdown report"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-[#15803D]" /> : <Copy className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={isRunning || !hydratedReport.trim()}
+            onClick={handleDownload}
+            className="p-1.5 rounded-lg border border-[#E6E5E0] bg-white hover:bg-[#F4F4F5] text-[#6B7280] hover:text-[#18181B] disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-xs flex items-center gap-1 cursor-pointer"
+            title="Download report (.md)"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Export</span>
+          </button>
+          {onOpenSafeExport && (
+            <button
+              type="button"
+              disabled={isRunning || !hydratedReport.trim()}
+              onClick={onOpenSafeExport}
+              className="px-2.5 py-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-xs font-medium flex items-center gap-1 cursor-pointer"
+              title={isRunning ? 'Wait for analysis to complete' : 'Redact PII & Share Safe Brief'}
+            >
+              <FileLock2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Safe to Export</span>
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={isOpen ? 'Collapse detailed report' : 'Expand detailed report'}
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="p-1 text-[#6B7280] hover:text-[#18181B] cursor-pointer"
+          >
+            <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
+      </div>
+
+      {isOpen && (
         <div className="p-6 pt-2 border-t border-[#F0EFEA] bg-white">
           {renderMarkdown(cleanMarkdownFences(hydratedReport))}
         </div>
-      </details>
+      )}
     </section>
   );
 };
