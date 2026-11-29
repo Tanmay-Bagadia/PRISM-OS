@@ -31,6 +31,7 @@ interface PrivacyReceiptDrawerProps {
   redactionMap?: Record<string, string>;
   benchmarkTopology?: BenchmarkTopology | null;
   diffTopology?: DiffTopology | null;
+  onOpenLeakageSimulator?: () => void;
 }
 
 function shortHash(hash: string | null | undefined): string {
@@ -52,6 +53,7 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
   redactionMap,
   benchmarkTopology = null,
   diffTopology = null,
+  onOpenLeakageSimulator,
 }) => {
   const [proof, setProof] = React.useState<PrivacyProofBundle | null>(null);
   const [copiedTopo, setCopiedTopo] = React.useState(false);
@@ -447,6 +449,16 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
 
         {/* Footer Actions */}
         <div className="p-6 border-t border-[#F0EFEA] bg-[#F7F7F5] flex flex-col gap-2">
+          {onOpenLeakageSimulator && (
+            <button
+              type="button"
+              onClick={onOpenLeakageSimulator}
+              className="w-full py-2 px-3 bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#A7F3D0] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>Run Privacy Leakage Simulator</span>
+            </button>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"

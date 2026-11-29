@@ -20,7 +20,10 @@ import { collection, getDocs } from 'firebase/firestore';
 import { TelemetryBar } from './components/TelemetryBar';
 import { RelayWorkspace } from './components/RelayWorkspace';
 import { PrivacyReceiptDrawer } from './components/PrivacyReceiptDrawer';
+import { PrivacyLeakageSimulatorModal } from './components/PrivacyLeakageSimulatorModal';
 import { SafeExportModal, deriveFallbackRedactionMap } from './components/SafeExportModal';
+import { askPrismFollowUp } from './lib/prism/askPrism';
+import type { AskPrismMessage } from './types/askPrism';
 import { HistoryTimelineDrawer } from './components/HistoryTimelineDrawer';
 import { InteractiveTutorialOverlay } from './components/InteractiveTutorialOverlay';
 import { ExecutionToast, deriveExecutionMode } from './components/ExecutionStatusBanner';
@@ -92,7 +95,10 @@ export const App: React.FC = () => {
 
   // ─── Privacy Receipt & Blueprint Drawers State ─────────────────────────
   const [isPrivacyReceiptOpen, setIsPrivacyReceiptOpen] = React.useState(false);
+  const [isLeakageSimOpen, setIsLeakageSimOpen] = React.useState(false);
   const [isSafeExportOpen, setIsSafeExportOpen] = React.useState(false);
+  const [askMessages, setAskMessages] = React.useState<AskPrismMessage[]>([]);
+  const [isAskingPrism, setIsAskingPrism] = React.useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = React.useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = React.useState<boolean>(() => !hasCompletedTutorial());
@@ -324,7 +330,9 @@ export const App: React.FC = () => {
     setBenchmarkTopology(null);
     setBenchmarkFindings([]);
     setIsPrivacyReceiptOpen(false);
+    setIsLeakageSimOpen(false);
     setIsSafeExportOpen(false);
+    setAskMessages([]);
     setActiveRunId(null);
     setExportSnapshot(null);
     setExportTargetSession(null);
@@ -379,6 +387,7 @@ export const App: React.FC = () => {
     setIsRunning(true);
     setActiveStageIndex(0);
     setHydratedReport('');
+    setAskMessages([]);
     setActiveRunId(`run_${Date.now()}`);
 
     const activeDevice = overrideDevice || device;
@@ -484,6 +493,41 @@ export const App: React.FC = () => {
     setDevice(offlineDevice);
     showToast('Air-gap engaged (online: false). Re-executing against Firestore SHA-256 cache...');
     await executePipeline(offlineDevice, customPrompt);
+  };
+
+  // ─── Ask PRISM Conversational Follow-Up ───────────────────────────────
+  const handleAskPrism = async (question: string) => {
+    const trimmed = question.trim();
+    if (!trimmed || !hydratedReport.trim()) return;
+
+    const userMsg: AskPrismMessage = {
+      id: `ask_u_${Date.now()}`,
+      role: 'user',
+      content: trimmed,
+      timestamp: new Date().toISOString(),
+      inferenceSource: 'ON_DEVICE',
+      bytesSentToCloud: 0,
+      groundedCitations: [],
+    };
+    setAskMessages((prev) => [...prev, userMsg]);
+    setIsAskingPrism(true);
+
+    try {
+      const reply = await askPrismFollowUp({
+        question: trimmed,
+        rawContent: exportSnapshot?.rawContent ?? '',
+        hydratedReport,
+        topology,
+        blueprint,
+        posture,
+        device,
+        thresholds,
+        history: [...askMessages, userMsg],
+      });
+      setAskMessages((prev) => [...prev, reply]);
+    } finally {
+      setIsAskingPrism(false);
+    }
   };
 
   // ─── Longitudinal History, Folders & Comparison Handlers ──────────────
@@ -694,6 +738,9 @@ export const App: React.FC = () => {
         benchmarkReferenceText={benchmarkReferenceText}
         onChangeBenchmarkReferenceText={setBenchmarkReferenceText}
         benchmarkFindings={benchmarkFindings}
+        askMessages={askMessages}
+        onAskPrism={(q) => void handleAskPrism(q)}
+        isAskingPrism={isAskingPrism}
         onToggleOffline={() => {
           const newOnline = !device.online;
           setDevice((prev) => ({ ...prev, online: newOnline }));
@@ -718,6 +765,21 @@ export const App: React.FC = () => {
         redactionMap={exportSnapshot?.redactionMap}
         benchmarkTopology={benchmarkTopology}
         diffTopology={activeDiffTopology}
+        onOpenLeakageSimulator={() => {
+          setIsPrivacyReceiptOpen(false);
+          setIsLeakageSimOpen(true);
+        }}
+      />
+
+      {/* Privacy Leakage Simulator Modal */}
+      <PrivacyLeakageSimulatorModal
+        isOpen={isLeakageSimOpen}
+        onClose={() => setIsLeakageSimOpen(false)}
+        topology={topology}
+        benchmarkTopology={benchmarkTopology}
+        diffTopology={activeDiffTopology}
+        rawContent={exportSnapshot?.rawContent ?? ''}
+        redactionMap={exportSnapshot?.redactionMap}
       />
 
       {/* Dual-Mode Safe-to-Export & Share Modal */}

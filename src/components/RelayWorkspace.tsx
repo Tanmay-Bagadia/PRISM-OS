@@ -36,6 +36,10 @@ import { ActionableFocusPlan } from './ActionableFocusPlan';
 import { FullReportAccordion } from './FullReportAccordion';
 import { FloatingVaultBar } from './FloatingVaultBar';
 import { FileEditorModal } from './FileEditorModal';
+import { CrossDocPanel } from './CrossDocPanel';
+import { AskPrismPanel } from './AskPrismPanel';
+import { analyzeCrossDocument } from '../lib/prism/crossDocEngine';
+import type { AskPrismMessage } from '../types/askPrism';
 import { STARTER_PROMPT_SUGGESTIONS } from '../data/scenarios';
 
 interface RelayWorkspaceProps {
@@ -73,6 +77,9 @@ interface RelayWorkspaceProps {
   onChangeBenchmarkReferenceText?: (v: string) => void;
   benchmarkFindings?: BenchmarkFinding[];
   sessionKey?: number;
+  askMessages?: AskPrismMessage[];
+  onAskPrism?: (question: string) => void;
+  isAskingPrism?: boolean;
 }
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -155,6 +162,9 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
   onChangeBenchmarkReferenceText,
   benchmarkFindings = [],
   sessionKey,
+  askMessages = [],
+  onAskPrism,
+  isAskingPrism = false,
 }) => {
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [modalFile, setModalFile] = React.useState<ScenarioFile | null>(null);
@@ -282,6 +292,8 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
     setPastedNotes('');
     setIsNotesBoxOpen(false);
   };
+
+  const crossDocAnalysis = React.useMemo(() => analyzeCrossDocument(files), [files]);
 
   const handleTogglePlanItem = (id: string) => {
     setCheckedItemIds((prev) => ({
@@ -792,6 +804,9 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
             </div>
           )}
 
+          {/* Section: Cross-Document Intelligence (when 2+ files are attached) */}
+          <CrossDocPanel analysis={crossDocAnalysis} />
+
           {/* Section: Key Indicators Bento Cards */}
           <KeyIndicatorsGrid
             rawContent={combinedRawContent || activeFile?.content}
@@ -816,6 +831,16 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
             onToggleItem={handleTogglePlanItem}
             isRunning={isRunning}
           />
+
+          {/* Section: Ask PRISM Conversational Workspace */}
+          {onAskPrism && Boolean(hydratedReport.trim()) && (
+            <AskPrismPanel
+              messages={askMessages}
+              onAsk={onAskPrism}
+              isAsking={isAskingPrism}
+              disabled={isRunning}
+            />
+          )}
 
           {/* Section: Expandable Detailed Grounded Synthesis */}
           <FullReportAccordion
