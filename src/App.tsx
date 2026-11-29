@@ -20,7 +20,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import { TelemetryBar } from './components/TelemetryBar';
 import { RelayWorkspace } from './components/RelayWorkspace';
 import { PrivacyReceiptDrawer } from './components/PrivacyReceiptDrawer';
-import { SafeExportModal } from './components/SafeExportModal';
+import { SafeExportModal, deriveFallbackRedactionMap } from './components/SafeExportModal';
 import { HistoryTimelineDrawer } from './components/HistoryTimelineDrawer';
 import { InteractiveTutorialOverlay } from './components/InteractiveTutorialOverlay';
 import { ExecutionToast, deriveExecutionMode } from './components/ExecutionStatusBanner';
@@ -105,7 +105,9 @@ export const App: React.FC = () => {
   const [exportSnapshot, setExportSnapshot] = React.useState<{
     rawContent: string;
     documentTitle: string;
+    redactionMap: Record<string, string>;
   } | null>(null);
+  const [exportTargetSession, setExportTargetSession] = React.useState<VaultSession | null>(null);
   const [metricDeltas, setMetricDeltas] = React.useState<MetricDelta[]>([]);
   const [comparedSession, setComparedSession] = React.useState<VaultSession | null>(null);
   const [comparisonLabel, setComparisonLabel] = React.useState<string | null>(null);
@@ -309,6 +311,7 @@ export const App: React.FC = () => {
     setIsSafeExportOpen(false);
     setActiveRunId(null);
     setExportSnapshot(null);
+    setExportTargetSession(null);
     showToast('Workspace reset. Saved History & Trends preserved on-device.');
   };
 
@@ -381,12 +384,14 @@ export const App: React.FC = () => {
       });
 
       const cleanReport = cleanMarkdownFences(result.hydratedReport);
+      const runRedactionMap = deriveFallbackRedactionMap(combinedRawContent, result.topology);
       setTopology(result.topology);
       setBlueprint(result.blueprint);
       setHydratedReport(cleanReport);
       setExportSnapshot({
         rawContent: combinedRawContent,
         documentTitle: validFiles[0]?.name || 'prism-document',
+        redactionMap: runRedactionMap,
       });
       setTelemetry(result.telemetry);
       setBenchmarkTopology(result.benchmarkTopology ?? null);
@@ -407,6 +412,7 @@ export const App: React.FC = () => {
         metrics: extractedMetrics,
         rawSnippet: combinedRawContent.slice(0, 180),
         hydratedReport: cleanReport,
+        redactionMap: runRedactionMap,
       };
       setLastSavedSessionId(newSession.id);
       void saveVaultSession(newSession)
@@ -609,7 +615,10 @@ export const App: React.FC = () => {
         blueprintCount={cachedBlueprints.length}
         isFirebaseReady={isFirebaseReady}
         onOpenPrivacyReceipt={() => setIsPrivacyReceiptOpen(true)}
-        onOpenSafeExport={() => setIsSafeExportOpen(true)}
+        onOpenSafeExport={() => {
+          setExportTargetSession(null);
+          setIsSafeExportOpen(true);
+        }}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenTutorial={() => setIsTutorialOpen(true)}
         historyCount={vaultSessions.length}
@@ -644,7 +653,10 @@ export const App: React.FC = () => {
         telemetry={telemetry}
         onFollowUpOffline={handleFollowUpOffline}
         isOfflineMode={!device.online}
-        onOpenSafeExport={() => setIsSafeExportOpen(true)}
+        onOpenSafeExport={() => {
+          setExportTargetSession(null);
+          setIsSafeExportOpen(true);
+        }}
         metricDeltas={metricDeltas}
         comparedSessionTitle={comparisonLabel || comparedSession?.title || null}
         onClearComparison={() => {
@@ -683,15 +695,23 @@ export const App: React.FC = () => {
       {/* Dual-Mode Safe-to-Export & Share Modal */}
       <SafeExportModal
         isOpen={isSafeExportOpen}
-        onClose={() => setIsSafeExportOpen(false)}
-        activeRunId={activeRunId || lastSavedSessionId}
-        isPipelineRunning={isRunning}
-        rawContent={exportSnapshot?.rawContent ?? ''}
-        hydratedReport={hydratedReport}
-        topology={topology}
-        documentTitle={exportSnapshot?.documentTitle || files[0]?.name || 'prism-document'}
-        benchmarkFindings={benchmarkFindings}
-        metricDeltas={metricDeltas}
+        onClose={() => {
+          setIsSafeExportOpen(false);
+          setExportTargetSession(null);
+        }}
+        activeRunId={exportTargetSession ? exportTargetSession.id : (activeRunId || lastSavedSessionId)}
+        isPipelineRunning={exportTargetSession ? false : isRunning}
+        rawContent={exportTargetSession ? exportTargetSession.rawSnippet : (exportSnapshot?.rawContent ?? '')}
+        hydratedReport={exportTargetSession ? exportTargetSession.hydratedReport : hydratedReport}
+        topology={exportTargetSession ? null : topology}
+        documentTitle={
+          exportTargetSession
+            ? exportTargetSession.title
+            : (exportSnapshot?.documentTitle || files[0]?.name || 'prism-document')
+        }
+        redactionMap={exportTargetSession ? exportTargetSession.redactionMap : exportSnapshot?.redactionMap}
+        benchmarkFindings={exportTargetSession ? [] : benchmarkFindings}
+        metricDeltas={exportTargetSession ? [] : metricDeltas}
       />
 
       {/* Local Longitudinal History & Trends Drawer */}
@@ -708,6 +728,11 @@ export const App: React.FC = () => {
         onMoveSessionToFolder={handleMoveSessionToFolder}
         onCompareRuns={handleCompareRuns}
         onCompareWithCurrent={handleCompareWithCurrent}
+        onExportSession={(session) => {
+          setExportTargetSession(session);
+          setIsHistoryOpen(false);
+          setIsSafeExportOpen(true);
+        }}
         canCompare={Boolean(hydratedReport || files.some((f) => f.content.trim().length > 0))}
         activeComparedSessionId={comparedSession?.id || null}
       />

@@ -51,7 +51,7 @@ function indexToTag(index: number): string {
   return `${letters[index % letters.length]}${Math.floor(index / letters.length)}`;
 }
 
-function deriveFallbackRedactionMap(
+export function deriveFallbackRedactionMap(
   rawContent?: string,
   topology?: AbstractTopology | null
 ): Record<string, string> {

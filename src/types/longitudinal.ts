@@ -21,6 +21,7 @@ export interface VaultSession {
   metrics: ExtractedMetric[];
   rawSnippet: string;
   hydratedReport: string;
+  redactionMap?: Record<string, string>;
 }
 
 export interface MetricDelta {

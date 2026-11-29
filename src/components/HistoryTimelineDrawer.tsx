@@ -15,6 +15,7 @@ import {
   ArrowRight,
   CheckSquare,
   Square,
+  FileLock2,
 } from 'lucide-react';
 
 interface HistoryTimelineDrawerProps {
@@ -30,6 +31,7 @@ interface HistoryTimelineDrawerProps {
   onMoveSessionToFolder: (sessionId: string, folderId: string | null) => void | Promise<void>;
   onCompareRuns: (baselineSession: VaultSession, targetSession: VaultSession) => void;
   onCompareWithCurrent?: (session: VaultSession) => void;
+  onExportSession?: (session: VaultSession) => void;
   canCompare?: boolean;
   activeComparedSessionId?: string | null;
 }
@@ -61,6 +63,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
   onMoveSessionToFolder,
   onCompareRuns,
   onCompareWithCurrent,
+  onExportSession,
   canCompare = false,
   activeComparedSessionId = null,
 }) => {
@@ -508,15 +511,29 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onDeleteSession(session.id)}
-                      aria-label={`Delete snapshot ${session.title || session.id}`}
-                      title="Delete snapshot"
-                      className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors shrink-0 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {onExportSession && session.hydratedReport.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => onExportSession(session)}
+                          aria-label={`Export snapshot ${session.title || session.id}`}
+                          title="Safe-to-Share Export for this saved report"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-[#15803D] bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
+                        >
+                          <FileLock2 className="w-3 h-3 shrink-0" />
+                          <span>Export</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onDeleteSession(session.id)}
+                        aria-label={`Delete snapshot ${session.title || session.id}`}
+                        title="Delete snapshot"
+                        className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Extracted Metric Pills */}
