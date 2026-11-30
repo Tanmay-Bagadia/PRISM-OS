@@ -247,6 +247,7 @@ export const App: React.FC = () => {
           setIsSafeExportOpen(true);
         }}
         metricDeltas={vault.metricDeltas}
+        multiRunComparison={vault.multiRunComparison}
         comparedSessionTitle={vault.comparisonLabel || vault.comparedSession?.title || null}
         onClearComparison={vault.clearComparison}
         onReplanWithTrend={() =>
@@ -346,6 +347,7 @@ export const App: React.FC = () => {
           onDeleteFolder={vault.handleDeleteFolder}
           onMoveSessionToFolder={vault.handleMoveSessionToFolder}
           onCompareRuns={vault.handleCompareRuns}
+          onCompareMultipleRuns={vault.handleCompareMultipleRuns}
           onCompareWithCurrent={vault.handleCompareWithCurrent}
           onExportSession={(session) => {
             setExportTargetSession(session);

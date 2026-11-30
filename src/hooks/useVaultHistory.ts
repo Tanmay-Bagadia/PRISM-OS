@@ -20,7 +20,9 @@ import {
 import {
   extractMetricsFromReport,
   computeMetricDeltas,
+  computeMultiRunMatrix,
   buildAnonymizedDiffTopology,
+  type MultiRunMatrix,
 } from '../lib/prism/diffEngine';
 
 export interface ToastOptions {
@@ -59,6 +61,7 @@ export function useVaultHistory({
   const [selectedFolderId, setSelectedFolderId] = React.useState<string | null>(null);
   const [lastSavedSessionId, setLastSavedSessionId] = React.useState<string | null>(null);
   const [metricDeltas, setMetricDeltas] = React.useState<MetricDelta[]>([]);
+  const [multiRunComparison, setMultiRunComparison] = React.useState<MultiRunMatrix | null>(null);
   const [comparedSession, setComparedSession] = React.useState<VaultSession | null>(null);
   const [comparisonLabel, setComparisonLabel] = React.useState<string | null>(null);
   const [activeDiffTopology, setActiveDiffTopology] = React.useState<DiffTopology | null>(null);
@@ -77,6 +80,7 @@ export function useVaultHistory({
     setComparedSession(null);
     setComparisonLabel(null);
     setMetricDeltas([]);
+    setMultiRunComparison(null);
     setActiveDiffTopology(null);
   };
 
@@ -187,6 +191,7 @@ export function useVaultHistory({
       `Comparing ${baselineSession.timestamp.slice(0, 10)} vs ${targetSession.timestamp.slice(0, 10)}`
     );
 
+    setMultiRunComparison(null);
     setComparedSession(targetSession);
     setComparisonLabel(`${baselineSession.title} → ${targetSession.title}`);
     setMetricDeltas(deltas);
@@ -201,6 +206,40 @@ export function useVaultHistory({
     } else {
       showToast(
         `Compared "${baselineSession.title}" → "${targetSession.title}" (${deltas.length} delta${deltas.length === 1 ? '' : 's'})`
+      );
+    }
+  };
+
+  const handleCompareMultipleRuns = async (selectedSessions: VaultSession[]) => {
+    if (selectedSessions.length < 2) return;
+    if (selectedSessions.length === 2) {
+      await handleCompareRuns(selectedSessions[0]!, selectedSessions[1]!);
+      return;
+    }
+
+    const matrix = computeMultiRunMatrix(selectedSessions);
+    const first = matrix.runs[0]!;
+    const last = matrix.runs[matrix.runs.length - 1]!;
+    const diffTopo = buildAnonymizedDiffTopology(
+      matrix.netDeltas,
+      `Multi-run trajectory across ${matrix.runs.length} runs (${first.timestamp.slice(0, 10)} → ${last.timestamp.slice(0, 10)})`
+    );
+
+    setMultiRunComparison(matrix);
+    setComparedSession(selectedSessions[selectedSessions.length - 1] ?? null);
+    setComparisonLabel(`${matrix.runs.length} Runs (${first.title} → ${last.title})`);
+    setMetricDeltas(matrix.netDeltas);
+    setActiveDiffTopology(diffTopo);
+    onCloseHistory();
+
+    if (matrix.netDeltas.length > 0 && prompt.trim()) {
+      showToast(
+        `Computed ${matrix.runs.length}-run trajectory (${matrix.netDeltas.length} net delta(s)). Adapting blueprint...`
+      );
+      await onExecuteWithDiff(diffTopo);
+    } else {
+      showToast(
+        `Compared ${matrix.runs.length} runs (${matrix.rows.length} shared metric${matrix.rows.length === 1 ? '' : 's'})`
       );
     }
   };
@@ -240,6 +279,7 @@ export function useVaultHistory({
     comparedSession,
     comparisonLabel,
     metricDeltas,
+    multiRunComparison,
     activeDiffTopology,
     handleCreateFolder,
     handleRenameFolder,
@@ -247,6 +287,7 @@ export function useVaultHistory({
     handleMoveSessionToFolder,
     handleAssignCurrentSessionFolder,
     handleCompareRuns,
+    handleCompareMultipleRuns,
     handleCompareWithCurrent,
     handleDeleteVaultSession,
     handleClearAllVault,
