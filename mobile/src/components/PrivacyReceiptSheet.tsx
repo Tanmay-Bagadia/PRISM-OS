@@ -19,11 +19,11 @@ import {
   X,
   XCircle,
 } from 'lucide-react-native';
-import {
-  PRISM_THEME,
-  type PrivacyProofBundle,
-  type PrivacyProofVerdict,
-} from '../ui-mocks/mockHooks';
+import { PRISM_THEME } from '../constants/prismUi';
+import type {
+  PrivacyProofBundle,
+  PrivacyProofVerdict,
+} from '../types/privacyProof';
 
 export interface PrivacyReceiptSheetProps {
   visible: boolean;
@@ -34,24 +34,17 @@ export interface PrivacyReceiptSheetProps {
 }
 
 const THEME = {
-  emerald: '#15803D',
+  ...PRISM_THEME,
   emeraldBg: '#DCFCE7',
   emeraldBorder: '#86EFAC',
-  bg: '#F8FAFC',
-  card: '#FFFFFF',
   border: '#E2E8F0',
   text: '#0F172A',
   muted: '#475569',
   subtle: '#64748B',
-  amber: '#B45309',
-  amberBg: '#FEF3C7',
   amberBorder: '#FCD34D',
-  red: '#B91C1C',
-  redBg: '#FEE2E2',
   redBorder: '#FCA5A5',
   monoBg: '#0F172A',
   monoText: '#E2E8F0',
-  ...PRISM_THEME,
 };
 
 const MONO_FONT = 'monospace';
@@ -265,7 +258,7 @@ export function PrivacyReceiptSheet({
                     {wirePreview?.trim()
                       ? wirePreview
                       : proof.abstractTopology
-                        ? `Abstracted ${proof.abstractTopology.entities?.length ?? 0} entities and ${proof.abstractTopology.metrics?.length ?? 0} metrics using opaque IDs.`
+                        ? `Abstracted ${proof.abstractTopology.entities?.length ?? 0} entities and ${proof.abstractTopology.relationships?.length ?? 0} relationships using opaque IDs.`
                         : '0 bytes sent to cloud (local-only execution).'}
                   </Text>
                 </View>

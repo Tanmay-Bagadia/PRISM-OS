@@ -21,12 +21,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react-native';
-import {
-  PRISM_THEME,
-  type MultiRunMatrix,
-  type VaultFolder,
-  type VaultSession,
-} from '../ui-mocks/mockHooks';
+import { PRISM_THEME } from '../constants/prismUi';
+import type { VaultFolder, VaultSession } from '../types/longitudinal';
+import type { MultiRunMatrix } from '../lib/prism/diffEngine';
 
 export interface VaultScreenProps {
   vaultSessions: VaultSession[];

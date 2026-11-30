@@ -26,13 +26,11 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react-native';
-import {
-  PRISM_THEME,
-  formatSharePayload,
-  validateExportPayload,
-  type ExportPrivacyMode,
-  type ExportSnapshot,
-} from '../ui-mocks/mockHooks';
+import { PRISM_THEME } from '../constants/prismUi';
+import type { ExportPrivacyMode } from '../types/export';
+import type { ExportSnapshot } from '../hooks/usePrismAnalysis';
+import { buildExportPayload } from '../lib/prism/exportFormatter';
+import { validateExportPayload } from '../lib/prism/exportPrivacyValidator';
 
 export interface SafeExportSheetProps {
   visible: boolean;
@@ -43,22 +41,15 @@ export interface SafeExportSheetProps {
 }
 
 const THEME = {
-  emerald: '#15803D',
+  ...PRISM_THEME,
   emeraldBg: '#DCFCE7',
   emeraldBorder: '#86EFAC',
-  bg: '#F8FAFC',
-  card: '#FFFFFF',
   border: '#E2E8F0',
   text: '#0F172A',
   muted: '#475569',
   subtle: '#64748B',
-  amber: '#B45309',
-  amberBg: '#FEF3C7',
   amberBorder: '#FCD34D',
-  red: '#B91C1C',
-  redBg: '#FEE2E2',
   redBorder: '#FCA5A5',
-  ...PRISM_THEME,
 };
 
 export function SafeExportSheet({
@@ -88,13 +79,24 @@ export function SafeExportSheet({
   const redactionMap = exportSnapshot?.redactionMap ?? {};
 
   const payload = React.useMemo(
-    () => formatSharePayload(mode, hydratedReport, exportSnapshot),
-    [mode, hydratedReport, exportSnapshot]
+    () =>
+      buildExportPayload({
+        mode,
+        title: exportSnapshot?.documentTitle ?? 'PRISM-OS Report',
+        hydratedReport,
+        redactionMap,
+      }),
+    [mode, hydratedReport, exportSnapshot?.documentTitle, redactionMap]
   );
 
   const validation = React.useMemo(
-    () => validateExportPayload(mode, payload.bodyText, redactionMap),
-    [mode, payload.bodyText, redactionMap]
+    () =>
+      validateExportPayload({
+        payload,
+        redactionMap,
+        rawContent: exportSnapshot?.rawContent,
+      }),
+    [payload, redactionMap, exportSnapshot?.rawContent]
   );
 
   const isMasked = mode === 'MASKED_SAFE';

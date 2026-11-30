@@ -21,10 +21,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react-native';
-import {
-  PRISM_THEME,
-  type AskPrismMessage,
-} from '../ui-mocks/mockHooks';
+import { PRISM_THEME } from '../constants/prismUi';
+import type { AskPrismMessage } from '../types/askPrism';
 
 export interface AskPrismSheetProps {
   visible: boolean;
@@ -35,16 +33,13 @@ export interface AskPrismSheetProps {
 }
 
 const THEME = {
-  emerald: '#15803D',
+  ...PRISM_THEME,
   emeraldBg: '#DCFCE7',
   emeraldBorder: '#86EFAC',
-  bg: '#F8FAFC',
-  card: '#FFFFFF',
   border: '#E2E8F0',
   text: '#0F172A',
   muted: '#475569',
   subtle: '#64748B',
-  ...PRISM_THEME,
 };
 
 const QUICK_QUESTIONS = [

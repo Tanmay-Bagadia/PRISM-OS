@@ -28,18 +28,17 @@ import {
   Sparkles,
   X,
 } from 'lucide-react-native';
-import {
-  PRISM_THEME,
-  type AbstractTopology,
-  type AskPrismMessage,
-  type BenchmarkFinding,
-  type BenchmarkTopology,
-  type ExportSnapshot,
-  type LeakageSimulationReport,
-  type PrivacyProofBundle,
-  type ReasoningBlueprint,
-  type StageTelemetry,
-} from '../ui-mocks/mockHooks';
+import { PRISM_THEME } from '../constants/prismUi';
+import type {
+  AbstractTopology,
+  ReasoningBlueprint,
+  StageTelemetry,
+} from '../types/prism';
+import type { AskPrismMessage } from '../types/askPrism';
+import type { BenchmarkFinding, BenchmarkTopology } from '../types/benchmark';
+import type { LeakageSimulationReport } from '../types/leakageSim';
+import type { PrivacyProofBundle } from '../types/privacyProof';
+import type { ExportSnapshot } from '../hooks/usePrismAnalysis';
 import { PrivacyReceiptSheet } from '../components/PrivacyReceiptSheet';
 import { LeakageSimulatorModal } from '../components/LeakageSimulatorModal';
 import { SafeExportSheet } from '../components/SafeExportSheet';

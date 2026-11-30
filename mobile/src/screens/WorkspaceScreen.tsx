@@ -30,8 +30,8 @@ import {
   SAMPLE_BRIEFS,
   type ExecutionModeOption,
   type SampleBrief,
-  type ScenarioFile,
-} from '../ui-mocks/mockHooks';
+} from '../constants/prismUi';
+import type { ScenarioFile } from '../types/prism';
 
 export interface WorkspaceScreenProps {
   files: ScenarioFile[];

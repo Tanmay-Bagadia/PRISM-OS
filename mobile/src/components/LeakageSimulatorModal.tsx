@@ -16,11 +16,11 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react-native';
-import {
-  PRISM_THEME,
-  type LeakageRiskLevel,
-  type LeakageSimulationReport,
-} from '../ui-mocks/mockHooks';
+import { PRISM_THEME } from '../constants/prismUi';
+import type {
+  LeakageRiskLevel,
+  LeakageSimulationReport,
+} from '../types/leakageSim';
 
 export interface LeakageSimulatorModalProps {
   visible: boolean;
@@ -29,22 +29,15 @@ export interface LeakageSimulatorModalProps {
 }
 
 const THEME = {
-  emerald: '#15803D',
+  ...PRISM_THEME,
   emeraldBg: '#DCFCE7',
   emeraldBorder: '#86EFAC',
-  bg: '#F8FAFC',
-  card: '#FFFFFF',
   border: '#E2E8F0',
   text: '#0F172A',
   muted: '#475569',
   subtle: '#64748B',
-  amber: '#B45309',
-  amberBg: '#FEF3C7',
   amberBorder: '#FCD34D',
-  red: '#B91C1C',
-  redBg: '#FEE2E2',
   redBorder: '#FCA5A5',
-  ...PRISM_THEME,
 };
 
 function getRiskVisuals(risk: LeakageRiskLevel) {

@@ -13,13 +13,16 @@ import { VaultScreen } from './src/screens/VaultScreen';
 import {
   PRISM_THEME,
   postureFromExecutionMode,
-  useMockPrismAnalysis,
-  useMockVaultHistory,
   type ExecutionModeOption,
   type SampleBrief,
-  type ScenarioFile,
-  type ToastOptions,
-} from './src/ui-mocks/mockHooks';
+} from './src/constants/prismUi';
+import type { DeviceContext, ScenarioFile } from './src/types/prism';
+import type { PrivacyProofBundle } from './src/types/privacyProof';
+import type { LeakageSimulationReport } from './src/types/leakageSim';
+import { usePrismAnalysis } from './src/hooks/usePrismAnalysis';
+import { useVaultHistory, type ToastOptions } from './src/hooks/useVaultHistory';
+import { buildPrivacyProof } from './src/lib/prism/privacyProof';
+import { simulatePrivacyLeakage } from './src/lib/prism/leakageSimulator';
 
 export type RootTabParamList = {
   Workspace: undefined;
@@ -78,10 +81,12 @@ export default function App() {
 
   const hydratedReportRef = React.useRef('');
   const executePipelineRef = React.useRef<
-    ((overridePrompt?: string, overrideMode?: ExecutionModeOption) => Promise<void>) | null
+    ((overrideDevice?: DeviceContext, overridePrompt?: string) => Promise<void>) | null
   >(null);
+  const [selectedFolderId, setSelectedFolderId] = React.useState<string | null>(null);
+  const [privacyProof, setPrivacyProof] = React.useState<PrivacyProofBundle | null>(null);
 
-  const vault = useMockVaultHistory({
+  const vault = useVaultHistory({
     files: effectiveFiles,
     prompt,
     getHydratedReport: () => hydratedReportRef.current,
@@ -93,15 +98,14 @@ export default function App() {
     },
     onExecuteWithDiff: async () => {
       if (executePipelineRef.current) {
-        await executePipelineRef.current(prompt, executionMode);
+        await executePipelineRef.current(undefined, prompt);
       }
     },
   });
 
-  const analysis = useMockPrismAnalysis({
+  const analysis = usePrismAnalysis({
     files: effectiveFiles,
     posture: postureFromExecutionMode(executionMode),
-    executionMode,
     prompt,
     setPrompt,
     activeDiffTopology: vault.activeDiffTopology,
@@ -113,6 +117,61 @@ export default function App() {
 
   hydratedReportRef.current = analysis.hydratedReport;
   executePipelineRef.current = analysis.executePipeline;
+
+  React.useEffect(() => {
+    let cancelled = false;
+    if (!analysis.telemetry && !analysis.topology && !analysis.blueprint) {
+      setPrivacyProof(null);
+      return;
+    }
+    buildPrivacyProof({
+      runId: analysis.activeRunId,
+      topology: analysis.topology,
+      blueprint: analysis.blueprint,
+      telemetry: analysis.telemetry,
+      activeFileNames: effectiveFiles.map((f) => f.name),
+      rawContentBytes: analysis.exportSnapshot?.rawContent.length ?? 0,
+      redactionMap: analysis.exportSnapshot?.redactionMap,
+      benchmarkTopology: analysis.benchmarkTopology,
+      diffTopology: vault.activeDiffTopology,
+    })
+      .then((bundle) => {
+        if (!cancelled) setPrivacyProof(bundle);
+      })
+      .catch(() => {
+        if (!cancelled) setPrivacyProof(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    analysis.activeRunId,
+    analysis.topology,
+    analysis.blueprint,
+    analysis.telemetry,
+    analysis.exportSnapshot,
+    analysis.benchmarkTopology,
+    vault.activeDiffTopology,
+    effectiveFiles,
+  ]);
+
+  const leakageReport = React.useMemo<LeakageSimulationReport | null>(() => {
+    if (!analysis.topology && !analysis.benchmarkTopology && !vault.activeDiffTopology) {
+      return null;
+    }
+    return simulatePrivacyLeakage({
+      topology: analysis.topology,
+      benchmarkTopology: analysis.benchmarkTopology,
+      diffTopology: vault.activeDiffTopology,
+      rawContent: analysis.exportSnapshot?.rawContent,
+      redactionMap: analysis.exportSnapshot?.redactionMap,
+    });
+  }, [
+    analysis.topology,
+    analysis.benchmarkTopology,
+    vault.activeDiffTopology,
+    analysis.exportSnapshot,
+  ]);
 
   const handleAddFile = React.useCallback((file: ScenarioFile) => {
     setFiles((prev) => [...prev, file]);
@@ -133,7 +192,13 @@ export default function App() {
   );
 
   const handleAnalyze = React.useCallback(async () => {
-    await analysis.executePipeline(prompt, executionMode);
+    const overrideDevice: DeviceContext | undefined =
+      executionMode === 'offline'
+        ? { ...analysis.device, online: false }
+        : !analysis.device.online
+          ? { ...analysis.device, online: true }
+          : undefined;
+    await analysis.executePipeline(overrideDevice, prompt);
     if (navigationRef.isReady()) {
       navigationRef.navigate('Results');
     }
@@ -205,8 +270,8 @@ export default function App() {
                   exportSnapshot={analysis.exportSnapshot}
                   benchmarkTopology={analysis.benchmarkTopology}
                   benchmarkFindings={analysis.benchmarkFindings}
-                  privacyProof={analysis.privacyProof}
-                  leakageReport={analysis.leakageReport}
+                  privacyProof={privacyProof}
+                  leakageReport={leakageReport}
                   askMessages={analysis.askMessages}
                   isAskingPrism={analysis.isAskingPrism}
                   onAskPrism={analysis.handleAskPrism}
@@ -233,12 +298,14 @@ export default function App() {
                 <VaultScreen
                   vaultSessions={vault.vaultSessions}
                   vaultFolders={vault.vaultFolders}
-                  selectedFolderId={vault.selectedFolderId}
-                  onSelectFolder={vault.setSelectedFolderId}
+                  selectedFolderId={selectedFolderId}
+                  onSelectFolder={setSelectedFolderId}
                   onCreateFolder={vault.handleCreateFolder}
                   onRenameFolder={vault.handleRenameFolder}
                   onDeleteFolder={vault.handleDeleteFolder}
-                  onDeleteSession={vault.handleDeleteVaultSession}
+                  onDeleteSession={async (id) => {
+                    vault.handleDeleteVaultSession(id);
+                  }}
                   multiRunComparison={vault.multiRunComparison}
                   comparisonLabel={vault.comparisonLabel}
                   onCompareMultipleRuns={vault.handleCompareMultipleRuns}
