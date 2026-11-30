@@ -283,24 +283,24 @@ export const KeyIndicatorsGrid: React.FC<KeyIndicatorsGridProps> = ({
   const getBadgeStyle = (type: KeyIndicatorData['badgeType']) => {
     switch (type) {
       case 'critical':
-        return 'bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]';
+        return 'bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3] dark:bg-red-950/50 dark:border-red-800/70 dark:text-red-400';
       case 'warning':
-        return 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]';
+        return 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] dark:bg-amber-950/50 dark:border-amber-800/70 dark:text-amber-400';
       case 'optimal':
       default:
-        return 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]';
+        return 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] dark:bg-emerald-950/50 dark:border-emerald-800/70 dark:text-emerald-400';
     }
   };
 
   const getFillColor = (type: KeyIndicatorData['badgeType']) => {
     switch (type) {
       case 'critical':
-        return 'bg-[#BE123C]';
+        return 'bg-[#BE123C] dark:bg-red-500';
       case 'warning':
-        return 'bg-[#B45309]';
+        return 'bg-[#B45309] dark:bg-amber-500';
       case 'optimal':
       default:
-        return 'bg-[#15803D]';
+        return 'bg-[#15803D] dark:bg-emerald-500';
     }
   };
 
@@ -309,18 +309,18 @@ export const KeyIndicatorsGrid: React.FC<KeyIndicatorsGridProps> = ({
       {/* Section Title Header */}
       <div className="flex items-center justify-between mb-3 px-1">
         <div>
-          <h2 className="text-lg font-semibold text-[#18181B] tracking-tight">Key Indicators</h2>
-          <p className="text-xs text-[#6B7280]">
+          <h2 className="text-lg font-semibold text-[#18181B] dark:text-slate-100 tracking-tight">Key Indicators</h2>
+          <p className="text-xs text-[#6B7280] dark:text-slate-400">
             {topology || hydratedReport
               ? 'Evaluated dynamically on-device against extracted topological entities'
               : 'Awaiting on-device pipeline execution to extract live indicators'}
           </p>
         </div>
         {(topology || hydratedReport) && (
-          <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-[#6B7280]">
+          <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-[#6B7280] dark:text-slate-400">
             <ExecutionStatusPill telemetry={telemetry} />
             <div className="flex items-center gap-1.5">
-              <RotateCw className={`w-3.5 h-3.5 text-[#15803D] ${isRunning ? 'animate-spin' : ''}`} />
+              <RotateCw className={`w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400 ${isRunning ? 'animate-spin' : ''}`} />
               <span className="tabular-nums">Evaluated locally in {latencyDisplay}ms</span>
             </div>
           </div>
@@ -329,19 +329,19 @@ export const KeyIndicatorsGrid: React.FC<KeyIndicatorsGridProps> = ({
 
       {/* When analysis has not been executed yet */}
       {!topology && !hydratedReport ? (
-        <div className="bg-white rounded-2xl p-8 border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] mb-7 flex flex-col items-center justify-center text-center space-y-2.5">
-          <div className="w-10 h-10 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0] flex items-center justify-center text-[#6B7280]">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-[#E6E5E0] dark:border-slate-800 shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] mb-7 flex flex-col items-center justify-center text-center space-y-2.5">
+          <div className="w-10 h-10 rounded-xl bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#E6E5E0] dark:border-slate-700 flex items-center justify-center text-[#6B7280] dark:text-slate-400">
             {isRunning ? (
-              <RotateCw className="w-5 h-5 text-[#15803D] animate-spin" />
+              <RotateCw className="w-5 h-5 text-[#15803D] dark:text-emerald-400 animate-spin" />
             ) : (
-              <Activity className="w-5 h-5 text-[#6B7280]" />
+              <Activity className="w-5 h-5 text-[#6B7280] dark:text-slate-400" />
             )}
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-[#18181B]">
+            <h3 className="text-sm font-semibold text-[#18181B] dark:text-slate-100">
               {isRunning ? 'Extracting On-Device Indicators...' : 'Awaiting Private Analysis'}
             </h3>
-            <p className="text-xs text-[#6B7280] max-w-md mt-1 leading-relaxed">
+            <p className="text-xs text-[#6B7280] dark:text-slate-400 max-w-md mt-1 leading-relaxed">
               {isRunning
                 ? 'Gemini Nano is parsing confidential context in local device memory without network egress.'
                 : 'Key indicators are extracted dynamically on-device during Stage 1. Click "Analyze Privately" above to analyze.'}
@@ -354,12 +354,12 @@ export const KeyIndicatorsGrid: React.FC<KeyIndicatorsGridProps> = ({
           {indicators.map((card) => (
             <div
               key={card.id}
-              className="bg-white rounded-2xl p-5 border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] flex flex-col justify-between hover:border-zinc-300 transition-colors"
+              className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#E6E5E0] dark:border-slate-800 shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] flex flex-col justify-between hover:border-zinc-300 dark:hover:border-slate-700 transition-colors"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span
-                    className="text-xs font-medium text-[#4B5563] truncate max-w-[140px]"
+                    className="text-xs font-medium text-[#4B5563] dark:text-slate-300 truncate max-w-[140px]"
                     title={card.label}
                   >
                     {card.label}
@@ -374,23 +374,23 @@ export const KeyIndicatorsGrid: React.FC<KeyIndicatorsGridProps> = ({
                 </div>
                 <div className="flex items-baseline gap-1.5 mt-2">
                   <span
-                    className="text-[28px] sm:text-[30px] leading-none font-bold tracking-tight text-[#18181B] tabular-nums truncate max-w-[170px]"
+                    className="text-[28px] sm:text-[30px] leading-none font-bold tracking-tight text-[#18181B] dark:text-slate-100 tabular-nums truncate max-w-[170px]"
                     title={String(card.value)}
                   >
                     {card.value}
                   </span>
-                  <span className="text-xs text-[#6B7280] font-medium">{card.unit}</span>
+                  <span className="text-xs text-[#6B7280] dark:text-slate-400 font-medium">{card.unit}</span>
                 </div>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-[#F0EFEA]">
-                <div className="flex justify-between text-xs text-[#6B7280] mb-1.5">
+              <div className="mt-5 pt-3 border-t border-[#F0EFEA] dark:border-slate-800">
+                <div className="flex justify-between text-xs text-[#6B7280] dark:text-slate-400 mb-1.5">
                   <span className="truncate max-w-[130px]">{card.currentLabel}</span>
                   <span className="truncate max-w-[120px]">{card.targetLabel}</span>
                 </div>
 
                 {/* Visual Range Bar */}
-                <div className="w-full h-2 rounded-full bg-[#EFEFEA] overflow-hidden relative">
+                <div className="w-full h-2 rounded-full bg-[#EFEFEA] dark:bg-slate-800 overflow-hidden relative">
                   <div
                     className={`absolute left-0 top-0 bottom-0 ${getFillColor(
                       card.badgeType
@@ -400,7 +400,7 @@ export const KeyIndicatorsGrid: React.FC<KeyIndicatorsGridProps> = ({
                   {card.targetStartPercentage !== undefined &&
                     card.targetEndPercentage !== undefined && (
                       <div
-                        className="absolute top-0 bottom-0 bg-[#A7F3D0]/60 border-l border-r border-[#15803D]/30"
+                        className="absolute top-0 bottom-0 bg-[#A7F3D0]/60 dark:bg-emerald-500/20 border-l border-r border-[#15803D]/30 dark:border-emerald-400/40"
                         style={{
                           left: `${card.targetStartPercentage}%`,
                           width: `${Math.max(
@@ -412,7 +412,7 @@ export const KeyIndicatorsGrid: React.FC<KeyIndicatorsGridProps> = ({
                     )}
                 </div>
 
-                <p className="text-xs text-[#4B5563] mt-2 leading-relaxed line-clamp-2">
+                <p className="text-xs text-[#4B5563] dark:text-slate-400 mt-2 leading-relaxed line-clamp-2">
                   {card.description}
                 </p>
               </div>

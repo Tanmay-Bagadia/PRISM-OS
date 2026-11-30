@@ -149,33 +149,33 @@ export const ActionableFocusPlan: React.FC<ActionableFocusPlanProps> = ({
   const getBadgeClass = (color: PlanItem['badgeColor']) => {
     switch (color) {
       case 'amber':
-        return 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+        return 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A] dark:bg-amber-950/50 dark:border-amber-800/70 dark:text-amber-400';
       case 'green':
-        return 'bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0]';
+        return 'bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0] dark:bg-emerald-950/50 dark:border-emerald-800/70 dark:text-emerald-400';
       case 'rose':
-        return 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]';
+        return 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3] dark:bg-red-950/50 dark:border-red-800/70 dark:text-red-400';
       case 'blue':
       default:
-        return 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]';
+        return 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-blue-950/50 dark:border-blue-800/70 dark:text-blue-400';
     }
   };
 
   return (
-    <section className="bg-white rounded-2xl p-6 border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] mb-8 transition-all">
+    <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-[#E6E5E0] dark:border-slate-800 shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] mb-8 transition-all">
       {/* Header */}
-      <div className="flex items-start justify-between pb-5 border-b border-[#F0EFEA]">
+      <div className="flex items-start justify-between pb-5 border-b border-[#F0EFEA] dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="text-lg font-semibold text-[#18181B] tracking-tight">
+            <h3 className="text-lg font-semibold text-[#18181B] dark:text-slate-100 tracking-tight">
               Actionable Focus Plan
             </h3>
             {items.length > 0 && (
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold tracking-wider uppercase bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
+              <span className="px-2 py-0.5 rounded text-[11px] font-semibold tracking-wider uppercase bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] dark:bg-emerald-950/50 dark:border-emerald-800/70 dark:text-emerald-400">
                 {items.length} {items.length === 1 ? 'Intervention' : 'Interventions'}
               </span>
             )}
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-[#6B7280] dark:text-slate-400">
             {items.length > 0
               ? 'Synthesized dynamically from on-device reasoning brief. Private to your device.'
               : 'Awaiting pipeline execution to synthesize actionable interventions.'}
@@ -183,8 +183,8 @@ export const ActionableFocusPlan: React.FC<ActionableFocusPlanProps> = ({
         </div>
 
         {items.length > 0 && (
-          <div className="hidden sm:flex items-center text-xs text-[#6B7280] bg-[#F7F7F5] px-2.5 py-1 rounded-lg border border-[#E6E5E0]">
-            <ListChecks className="w-4 h-4 mr-1 text-[#6B7280]" />
+          <div className="hidden sm:flex items-center text-xs text-[#6B7280] dark:text-slate-300 bg-[#F7F7F5] dark:bg-slate-800/70 px-2.5 py-1 rounded-lg border border-[#E6E5E0] dark:border-slate-700">
+            <ListChecks className="w-4 h-4 mr-1 text-[#6B7280] dark:text-slate-400" />
             <span>
               {completedCount} of {items.length} completed
             </span>
@@ -195,14 +195,14 @@ export const ActionableFocusPlan: React.FC<ActionableFocusPlanProps> = ({
       {/* Body: Empty State when no plan has been formulated yet */}
       {items.length === 0 ? (
         <div className="py-10 flex flex-col items-center justify-center text-center space-y-2.5">
-          <div className="w-10 h-10 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0] flex items-center justify-center text-[#6B7280]">
-            <ListChecks className="w-5 h-5 text-[#6B7280]" />
+          <div className="w-10 h-10 rounded-xl bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#E6E5E0] dark:border-slate-700 flex items-center justify-center text-[#6B7280] dark:text-slate-400">
+            <ListChecks className="w-5 h-5 text-[#6B7280] dark:text-slate-400" />
           </div>
           <div>
-            <h4 className="text-sm font-semibold text-[#18181B]">
+            <h4 className="text-sm font-semibold text-[#18181B] dark:text-slate-100">
               {isRunning ? 'Synthesizing Focus Plan...' : 'Awaiting Plan Synthesis'}
             </h4>
-            <p className="text-xs text-[#6B7280] max-w-md mt-1 leading-relaxed">
+            <p className="text-xs text-[#6B7280] dark:text-slate-400 max-w-md mt-1 leading-relaxed">
               {isRunning
                 ? 'PRISM is formulating structured reasoning directives from your confidential context.'
                 : 'Actionable focus items are synthesized on-device from Stage 3 grounded reports. Run the pipeline above to formulate a personalized plan.'}
@@ -211,7 +211,7 @@ export const ActionableFocusPlan: React.FC<ActionableFocusPlanProps> = ({
         </div>
       ) : (
         /* Dynamic Human-Readable Checklist Items */
-        <div className="divide-y divide-[#F0EFEA] animate-in fade-in duration-200">
+        <div className="divide-y divide-[#F0EFEA] dark:divide-slate-800 animate-in fade-in duration-200">
           {items.map((item) => {
             const isChecked = Boolean(checkedItemIds[item.id]);
             return (
@@ -224,8 +224,8 @@ export const ActionableFocusPlan: React.FC<ActionableFocusPlanProps> = ({
                   onClick={() => onToggleItem(item.id)}
                   className={`check-btn mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center transition-all shrink-0 focus:outline-none cursor-pointer ${
                     isChecked
-                      ? 'bg-[#15803D] border-[#15803D] text-white shadow-sm'
-                      : 'border-[#D4D4D8] hover:border-[#15803D] bg-white'
+                      ? 'bg-[#15803D] border-[#15803D] dark:bg-emerald-600 dark:border-emerald-600 text-white shadow-sm'
+                      : 'border-[#D4D4D8] hover:border-[#15803D] bg-white dark:border-slate-700 dark:hover:border-emerald-500 dark:bg-slate-950'
                   }`}
                   aria-checked={isChecked}
                   role="checkbox"
@@ -244,8 +244,8 @@ export const ActionableFocusPlan: React.FC<ActionableFocusPlanProps> = ({
                       onClick={() => onToggleItem(item.id)}
                       className={`text-sm font-semibold tracking-tight transition-all cursor-pointer ${
                         isChecked
-                          ? 'line-strike text-[#9CA3AF]'
-                          : 'text-[#18181B] group-hover:text-black'
+                          ? 'line-strike text-[#9CA3AF] dark:text-slate-500'
+                          : 'text-[#18181B] group-hover:text-black dark:text-slate-100 dark:group-hover:text-white'
                       }`}
                     >
                       {item.title}
@@ -257,12 +257,12 @@ export const ActionableFocusPlan: React.FC<ActionableFocusPlanProps> = ({
                     >
                       {item.badge}
                     </span>
-                    <span className="text-[11px] text-[#71717A]">• {item.timeline}</span>
+                    <span className="text-[11px] text-[#71717A] dark:text-slate-400">• {item.timeline}</span>
                   </div>
 
                   <p
                     className={`text-xs leading-relaxed transition-colors ${
-                      isChecked ? 'text-[#9CA3AF]' : 'text-[#4B5563]'
+                      isChecked ? 'text-[#9CA3AF] dark:text-slate-500' : 'text-[#4B5563] dark:text-slate-300'
                     }`}
                   >
                     {item.description}

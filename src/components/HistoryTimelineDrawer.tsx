@@ -217,23 +217,23 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#18181B]/20 backdrop-blur-[2px] transition-opacity duration-300"
+        className="fixed inset-0 bg-[#18181B]/20 dark:bg-black/70 backdrop-blur-[2px] transition-opacity duration-300"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Slide-over Section */}
-      <section className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-white border-l border-[#E6E5E0] shadow-[-8px_0_24px_0_rgba(24,24,27,0.06)] z-50 flex flex-col justify-between animate-in slide-in-from-right duration-300 ease-out">
+      <section className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-white dark:bg-slate-900 border-l border-[#E6E5E0] dark:border-slate-800 shadow-[-8px_0_24px_0_rgba(24,24,27,0.06)] z-50 flex flex-col justify-between animate-in slide-in-from-right duration-300 ease-out">
         {/* Drawer Header */}
-        <div className="p-5 pb-4 border-b border-[#F0EFEA] space-y-3 shrink-0">
+        <div className="p-5 pb-4 border-b border-[#F0EFEA] dark:border-slate-800 space-y-3 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#F7F7F5] border border-[#E6E5E0] text-[#18181B] flex items-center justify-center">
-                <History className="w-4 h-4 text-[#18181B]" />
+              <div className="w-8 h-8 rounded-lg bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#E6E5E0] dark:border-slate-700 text-[#18181B] dark:text-slate-100 flex items-center justify-center">
+                <History className="w-4 h-4 text-[#18181B] dark:text-slate-100" />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-[#18181B]">History Timeline</h3>
-                <p className="text-xs text-[#6B7280] tabular-nums">
+                <h3 className="text-base font-semibold text-[#18181B] dark:text-slate-100">History Timeline</h3>
+                <p className="text-xs text-[#6B7280] dark:text-slate-400 tabular-nums">
                   {sessions.length} {sessions.length === 1 ? 'snapshot' : 'snapshots'} saved
                 </p>
               </div>
@@ -242,14 +242,14 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close history drawer"
-              className="w-8 h-8 rounded-lg hover:bg-[#F4F4F5] text-[#6B7280] hover:text-[#18181B] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-lg hover:bg-[#F4F4F5] dark:hover:bg-slate-800 text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-100 flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Local-Only Storage Badge */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-medium text-[#15803D]">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#ECFDF5] dark:bg-emerald-950/50 border border-[#A7F3D0] dark:border-emerald-800/70 text-[11px] font-medium text-[#15803D] dark:text-emerald-400">
             <HardDrive className="w-3.5 h-3.5 shrink-0" />
             <span>Client-side AES-GCM encryption at rest (browser-scoped key)</span>
           </div>
@@ -263,14 +263,14 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                 onClick={() => setActiveFilter('all')}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   activeFilter === 'all'
-                    ? 'bg-[#18181B] text-white border-[#18181B]'
-                    : 'bg-[#F7F7F5] text-[#4B5563] border-[#E6E5E0] hover:text-[#18181B] hover:border-[#D4D4D8]'
+                    ? 'bg-[#18181B] dark:bg-emerald-600 text-white border-[#18181B] dark:border-emerald-500'
+                    : 'bg-[#F7F7F5] dark:bg-slate-800/70 text-[#4B5563] dark:text-slate-300 border-[#E6E5E0] dark:border-slate-700 hover:text-[#18181B] dark:hover:text-slate-100 hover:border-[#D4D4D8] dark:hover:border-slate-600'
                 }`}
               >
                 <span>All Runs</span>
                 <span
                   className={`text-[10px] tabular-nums px-1.5 py-0.2 rounded ${
-                    activeFilter === 'all' ? 'bg-white/20 text-white' : 'bg-white text-[#6B7280]'
+                    activeFilter === 'all' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-900 text-[#6B7280] dark:text-slate-400'
                   }`}
                 >
                   {sessions.length}
@@ -283,14 +283,14 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                 onClick={() => setActiveFilter('unfiled')}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   activeFilter === 'unfiled'
-                    ? 'bg-[#18181B] text-white border-[#18181B]'
-                    : 'bg-[#F7F7F5] text-[#4B5563] border-[#E6E5E0] hover:text-[#18181B] hover:border-[#D4D4D8]'
+                    ? 'bg-[#18181B] dark:bg-emerald-600 text-white border-[#18181B] dark:border-emerald-500'
+                    : 'bg-[#F7F7F5] dark:bg-slate-800/70 text-[#4B5563] dark:text-slate-300 border-[#E6E5E0] dark:border-slate-700 hover:text-[#18181B] dark:hover:text-slate-100 hover:border-[#D4D4D8] dark:hover:border-slate-600'
                 }`}
               >
                 <span>Unfiled</span>
                 <span
                   className={`text-[10px] tabular-nums px-1.5 py-0.2 rounded ${
-                    activeFilter === 'unfiled' ? 'bg-white/20 text-white' : 'bg-white text-[#6B7280]'
+                    activeFilter === 'unfiled' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-900 text-[#6B7280] dark:text-slate-400'
                   }`}
                 >
                   {unfiledCount}
@@ -306,7 +306,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                   return (
                     <div
                       key={folder.id}
-                      className="inline-flex items-center gap-1 bg-[#F7F7F5] border border-[#18181B] rounded-lg px-2 py-0.5"
+                      className="inline-flex items-center gap-1 bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#18181B] dark:border-slate-500 rounded-lg px-2 py-0.5"
                     >
                       <input
                         type="text"
@@ -323,14 +323,14 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                         }}
                         aria-label="Rename folder"
                         autoFocus
-                        className="w-24 bg-transparent text-xs text-[#18181B] focus:outline-none"
+                        className="w-24 bg-transparent text-xs text-[#18181B] dark:text-slate-100 focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => void handleSaveRename()}
                         disabled={!renameFolderName.trim()}
                         aria-label="Save folder name"
-                        className="p-0.5 text-[#15803D] hover:bg-[#ECFDF5] rounded disabled:opacity-40 cursor-pointer"
+                        className="p-0.5 text-[#15803D] dark:text-emerald-400 hover:bg-[#ECFDF5] dark:hover:bg-emerald-950/50 rounded disabled:opacity-40 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                       </button>
@@ -338,7 +338,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                         type="button"
                         onClick={() => setRenamingFolderId(null)}
                         aria-label="Cancel rename"
-                        className="p-0.5 text-[#6B7280] hover:text-[#18181B] rounded cursor-pointer"
+                        className="p-0.5 text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-100 rounded cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -351,8 +351,8 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                     key={folder.id}
                     className={`inline-flex items-center rounded-lg border transition-colors ${
                       isActive
-                        ? 'bg-[#18181B] text-white border-[#18181B]'
-                        : 'bg-[#F7F7F5] text-[#4B5563] border-[#E6E5E0] hover:text-[#18181B] hover:border-[#D4D4D8]'
+                        ? 'bg-[#18181B] dark:bg-emerald-600 text-white border-[#18181B] dark:border-emerald-500'
+                        : 'bg-[#F7F7F5] dark:bg-slate-800/70 text-[#4B5563] dark:text-slate-300 border-[#E6E5E0] dark:border-slate-700 hover:text-[#18181B] dark:hover:text-slate-100 hover:border-[#D4D4D8] dark:hover:border-slate-600'
                     }`}
                   >
                     <button
@@ -364,7 +364,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                       <span className="max-w-[110px] truncate">{folder.name}</span>
                       <span
                         className={`text-[10px] tabular-nums px-1.5 py-0.2 rounded ${
-                          isActive ? 'bg-white/20 text-white' : 'bg-white text-[#6B7280]'
+                          isActive ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-900 text-[#6B7280] dark:text-slate-400'
                         }`}
                       >
                         {count}
@@ -402,7 +402,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsCreatingFolder(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-dashed border-[#D4D4D8] text-[#4B5563] hover:text-[#18181B] hover:border-[#18181B] bg-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-dashed border-[#D4D4D8] dark:border-slate-700 text-[#4B5563] dark:text-slate-300 hover:text-[#18181B] dark:hover:text-slate-100 hover:border-[#18181B] dark:hover:border-slate-500 bg-white dark:bg-slate-900 transition-colors cursor-pointer"
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
                   <span>+ New Folder</span>
@@ -412,8 +412,8 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
 
             {/* Inline New Folder Input */}
             {isCreatingFolder && (
-              <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#F7F7F5] border border-[#E6E5E0]">
-                <FolderPlus className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+              <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#E6E5E0] dark:border-slate-700">
+                <FolderPlus className="w-3.5 h-3.5 text-[#6B7280] dark:text-slate-400 shrink-0" />
                 <input
                   type="text"
                   value={newFolderName}
@@ -430,13 +430,13 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                   }}
                   placeholder="New folder name..."
                   autoFocus
-                  className="flex-1 min-w-0 bg-white border border-[#E6E5E0] rounded-md px-2 py-1 text-xs text-[#18181B] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#18181B]"
+                  className="flex-1 min-w-0 bg-white dark:bg-slate-950 border border-[#E6E5E0] dark:border-slate-700 rounded-md px-2 py-1 text-xs text-[#18181B] dark:text-slate-100 placeholder:text-[#9CA3AF] dark:placeholder:text-slate-500 focus:outline-none focus:border-[#18181B] dark:focus:border-slate-500"
                 />
                 <button
                   type="button"
                   onClick={() => void handleSaveNewFolder()}
                   disabled={!newFolderName.trim()}
-                  className="px-2.5 py-1 rounded-md bg-[#18181B] text-white text-xs font-medium hover:bg-[#27272A] disabled:opacity-40 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-[#18181B] dark:bg-emerald-600 text-white text-xs font-medium hover:bg-[#27272A] dark:hover:bg-emerald-500 disabled:opacity-40 cursor-pointer"
                 >
                   Save
                 </button>
@@ -446,7 +446,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                     setIsCreatingFolder(false);
                     setNewFolderName('');
                   }}
-                  className="px-2 py-1 rounded-md bg-white border border-[#E6E5E0] text-[#4B5563] text-xs font-medium hover:text-[#18181B] cursor-pointer"
+                  className="px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-700 text-[#4B5563] dark:text-slate-300 text-xs font-medium hover:text-[#18181B] dark:hover:text-slate-100 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -458,22 +458,22 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
         {/* Drawer Body */}
         <div className="p-5 flex-1 space-y-3 overflow-y-auto">
           {sessions.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#D4D4D8] bg-[#F7F7F5] p-8 text-center space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-white border border-[#E6E5E0] text-[#6B7280] flex items-center justify-center mx-auto">
+            <div className="rounded-xl border border-dashed border-[#D4D4D8] dark:border-slate-700 bg-[#F7F7F5] dark:bg-slate-950/80 p-8 text-center space-y-2">
+              <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-800 text-[#6B7280] dark:text-slate-400 flex items-center justify-center mx-auto">
                 <History className="w-4 h-4" />
               </div>
-              <p className="text-xs font-semibold text-[#18181B]">No local snapshots yet</p>
-              <p className="text-xs text-[#6B7280] leading-relaxed">
+              <p className="text-xs font-semibold text-[#18181B] dark:text-slate-100">No local snapshots yet</p>
+              <p className="text-xs text-[#6B7280] dark:text-slate-400 leading-relaxed">
                 Completed analyses are stored strictly on-device in IndexedDB so you can track metric changes over time.
               </p>
             </div>
           ) : filteredSessions.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#D4D4D8] bg-[#F7F7F5] p-8 text-center space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-white border border-[#E6E5E0] text-[#6B7280] flex items-center justify-center mx-auto">
+            <div className="rounded-xl border border-dashed border-[#D4D4D8] dark:border-slate-700 bg-[#F7F7F5] dark:bg-slate-950/80 p-8 text-center space-y-2">
+              <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-800 text-[#6B7280] dark:text-slate-400 flex items-center justify-center mx-auto">
                 <Folder className="w-4 h-4" />
               </div>
-              <p className="text-xs font-semibold text-[#18181B]">No snapshots in this folder</p>
-              <p className="text-xs text-[#6B7280] leading-relaxed">
+              <p className="text-xs font-semibold text-[#18181B] dark:text-slate-100">No snapshots in this folder</p>
+              <p className="text-xs text-[#6B7280] dark:text-slate-400 leading-relaxed">
                 Move any saved run into this folder using its folder selector, or switch back to All Runs.
               </p>
             </div>
@@ -489,32 +489,32 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                   key={session.id}
                   className={`rounded-xl border p-4 space-y-3 transition-colors ${
                     isSelectedForCompare || isComparedWithCurrent
-                      ? 'border-[#15803D] bg-[#ECFDF5]/35'
-                      : 'border-[#E6E5E0] bg-white hover:border-[#D4D4D8]'
+                      ? 'border-[#15803D] dark:border-emerald-700 bg-[#ECFDF5]/35 dark:bg-emerald-950/30'
+                      : 'border-[#E6E5E0] dark:border-slate-800 bg-white dark:bg-slate-950/60 hover:border-[#D4D4D8] dark:hover:border-slate-700'
                   }`}
                 >
                   {/* Top Row: Selection Checkbox/Badges + Delete */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 space-y-1.5 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="text-xs font-semibold text-[#18181B] truncate">
+                        <h4 className="text-xs font-semibold text-[#18181B] dark:text-slate-100 truncate">
                           {session.title || 'Untitled Snapshot'}
                         </h4>
-                        <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-[#F7F7F5] border border-[#E6E5E0] text-[#4B5563]">
+                        <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#E6E5E0] dark:border-slate-700 text-[#4B5563] dark:text-slate-300">
                           {session.domainTag}
                         </span>
                         {isRunA && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#18181B] text-white">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#18181B] dark:bg-slate-700 text-white dark:text-slate-100">
                             Run A (Baseline)
                           </span>
                         )}
                         {isRunB && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#15803D] text-white">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#15803D] dark:bg-emerald-600 text-white">
                             Run B (Target)
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280] tabular-nums">
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280] dark:text-slate-400 tabular-nums">
                         <Clock className="w-3 h-3 shrink-0" />
                         <span>{formatTimestamp(session.timestamp)}</span>
                       </div>
@@ -527,7 +527,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                           onClick={() => onExportSession(session)}
                           aria-label={`Export snapshot ${session.title || session.id}`}
                           title="Safe-to-Share Export for this saved report"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-[#15803D] bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-[#15803D] dark:text-emerald-400 bg-[#ECFDF5] dark:bg-emerald-950/50 border border-[#A7F3D0] dark:border-emerald-800/70 hover:bg-[#D1FAE5] dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
                         >
                           <FileLock2 className="w-3 h-3 shrink-0" />
                           <span>Export</span>
@@ -538,7 +538,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                         onClick={() => onDeleteSession(session.id)}
                         aria-label={`Delete snapshot ${session.title || session.id}`}
                         title="Delete snapshot"
-                        className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors shrink-0 cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#6B7280] dark:text-slate-400 hover:text-[#B91C1C] dark:hover:text-red-400 hover:bg-[#FEF2F2] dark:hover:bg-red-950/50 transition-colors shrink-0 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -551,9 +551,9 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                       {session.metrics.map((metric, idx) => (
                         <span
                           key={`${session.id}-${metric.name}-${idx}`}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F7F7F5] border border-[#E6E5E0] text-[11px] text-[#18181B] tabular-nums"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#E6E5E0] dark:border-slate-700 text-[11px] text-[#18181B] dark:text-slate-100 tabular-nums"
                         >
-                          <span className="text-[#6B7280]">{metric.name}:</span>
+                          <span className="text-[#6B7280] dark:text-slate-400">{metric.name}:</span>
                           <span className="font-semibold">{metric.rawDisplay}</span>
                         </span>
                       ))}
@@ -571,7 +571,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                           onChange={(e) =>
                             void onMoveSessionToFolder(session.id, e.target.value || null)
                           }
-                          className="w-full py-1.5 px-2.5 rounded-lg text-xs bg-[#F7F7F5] border border-[#E6E5E0] text-[#18181B] focus:outline-none focus:border-[#18181B] cursor-pointer truncate"
+                          className="w-full py-1.5 px-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-slate-950 border border-[#E6E5E0] dark:border-slate-700 text-[#18181B] dark:text-slate-100 focus:outline-none focus:border-[#18181B] dark:focus:border-slate-500 cursor-pointer truncate"
                         >
                           <option value="">Move to folder: Unfiled</option>
                           {folders.map((folder) => (
@@ -596,14 +596,14 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                         }
                         className={`inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium border transition-colors shrink-0 cursor-pointer ${
                           isSelectedForCompare
-                            ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-                            : 'bg-white border-[#E6E5E0] text-[#18181B] hover:bg-[#F7F7F5]'
+                            ? 'bg-[#ECFDF5] dark:bg-emerald-950/50 border-[#A7F3D0] dark:border-emerald-800/70 text-[#15803D] dark:text-emerald-400'
+                            : 'bg-white dark:bg-slate-900 border-[#E6E5E0] dark:border-slate-700 text-[#18181B] dark:text-slate-200 hover:bg-[#F7F7F5] dark:hover:bg-slate-800'
                         }`}
                       >
                         {isSelectedForCompare ? (
                           <CheckSquare className="w-3.5 h-3.5 shrink-0" />
                         ) : (
-                          <Square className="w-3.5 h-3.5 shrink-0 text-[#6B7280]" />
+                          <Square className="w-3.5 h-3.5 shrink-0 text-[#6B7280] dark:text-slate-400" />
                         )}
                         <span>
                           {validSelectedIds.length <= 2
@@ -627,8 +627,8 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                         title="Compare this snapshot with the active run"
                         className={`w-full py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
                           isComparedWithCurrent
-                            ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-                            : 'bg-[#F7F7F5] border-[#E6E5E0] text-[#18181B] hover:bg-[#EFECE6]'
+                            ? 'bg-[#ECFDF5] dark:bg-emerald-950/50 border-[#A7F3D0] dark:border-emerald-800/70 text-[#15803D] dark:text-emerald-400'
+                            : 'bg-[#F7F7F5] dark:bg-slate-800/70 border-[#E6E5E0] dark:border-slate-700 text-[#18181B] dark:text-slate-200 hover:bg-[#EFECE6] dark:hover:bg-slate-800'
                         }`}
                       >
                         {isComparedWithCurrent ? (
@@ -653,17 +653,17 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
 
         {/* Sticky 2-Run Comparison Bar */}
         {validSelectedIds.length > 0 && (
-          <div className="px-5 py-3.5 border-t border-[#A7F3D0] bg-[#ECFDF5] shrink-0 space-y-2.5">
+          <div className="px-5 py-3.5 border-t border-[#A7F3D0] dark:border-emerald-800/70 bg-[#ECFDF5] dark:bg-emerald-950/60 shrink-0 space-y-2.5">
             {validSelectedIds.length === 1 && runA && (
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-[#15803D] font-medium truncate">
+                <p className="text-xs text-[#15803D] dark:text-emerald-400 font-medium truncate">
                   Select 1 or more runs to compare (Baseline:{' '}
                   <span className="font-semibold">{runA.title || 'Untitled Snapshot'}</span>)
                 </p>
                 <button
                   type="button"
                   onClick={handleClearSelection}
-                  className="text-xs font-semibold text-[#15803D] hover:underline shrink-0 cursor-pointer"
+                  className="text-xs font-semibold text-[#15803D] dark:text-emerald-400 hover:underline shrink-0 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -672,7 +672,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
 
             {validSelectedIds.length === 2 && runA && runB && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#15803D]">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#15803D] dark:text-emerald-400">
                   <div className="min-w-0 truncate">
                     <span className="font-semibold">A:</span>{' '}
                     <span>{runA.title || 'Untitled'}</span>
@@ -683,7 +683,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                   <button
                     type="button"
                     onClick={handleClearSelection}
-                    className="text-xs font-semibold text-[#15803D] hover:underline shrink-0 cursor-pointer"
+                    className="text-xs font-semibold text-[#15803D] dark:text-emerald-400 hover:underline shrink-0 cursor-pointer"
                   >
                     Clear Selection
                   </button>
@@ -695,14 +695,14 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                     onClick={handleSwapRuns}
                     aria-label="Swap Baseline Run A and Target Run B"
                     title="Swap Run A and Run B"
-                    className="p-2 rounded-lg bg-white border border-[#A7F3D0] text-[#15803D] hover:bg-[#D1FAE5]/50 transition-colors shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-[#A7F3D0] dark:border-emerald-800/70 text-[#15803D] dark:text-emerald-400 hover:bg-[#D1FAE5]/50 dark:hover:bg-emerald-950 transition-colors shrink-0 cursor-pointer"
                   >
                     <ArrowLeftRight className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onCompareRuns(runA, runB)}
-                    className="flex-1 py-2 px-3 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-lg bg-[#15803D] dark:bg-emerald-600 hover:bg-[#166534] dark:hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Compare 2 Selected Runs</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -713,14 +713,14 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
 
             {validSelectedIds.length >= 3 && selectedSessions.length >= 3 && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#15803D]">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#15803D] dark:text-emerald-400">
                   <span className="font-semibold truncate">
                     {selectedSessions.length} Runs Selected (Chronological Trajectory)
                   </span>
                   <button
                     type="button"
                     onClick={handleClearSelection}
-                    className="text-xs font-semibold text-[#15803D] hover:underline shrink-0 cursor-pointer"
+                    className="text-xs font-semibold text-[#15803D] dark:text-emerald-400 hover:underline shrink-0 cursor-pointer"
                   >
                     Clear Selection
                   </button>
@@ -736,7 +736,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                       onCompareRuns(first, last);
                     }
                   }}
-                  className="w-full py-2 px-3 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2 px-3 rounded-lg bg-[#15803D] dark:bg-emerald-600 hover:bg-[#166534] dark:hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>Compare {selectedSessions.length} Runs</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -748,17 +748,17 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
 
         {/* Drawer Footer */}
         {sessions.length > 0 && (
-          <div className="p-5 border-t border-[#F0EFEA] bg-[#F7F7F5] shrink-0">
+          <div className="p-5 border-t border-[#F0EFEA] dark:border-slate-800 bg-[#F7F7F5] dark:bg-slate-950/80 shrink-0">
             {confirmClearAll ? (
               <div className="space-y-2">
-                <p className="text-[11px] font-medium text-[#B91C1C] text-center">
+                <p className="text-[11px] font-medium text-[#B91C1C] dark:text-red-400 text-center">
                   Delete all {sessions.length} locally saved snapshot{sessions.length === 1 ? '' : 's'}?
                 </p>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmClearAll(false)}
-                    className="flex-1 py-2 px-3 bg-white hover:bg-[#F4F4F5] text-[#4B5563] border border-[#E6E5E0] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                    className="flex-1 py-2 px-3 bg-white dark:bg-slate-900 hover:bg-[#F4F4F5] dark:hover:bg-slate-800 text-[#4B5563] dark:text-slate-300 border border-[#E6E5E0] dark:border-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -768,7 +768,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                       setConfirmClearAll(false);
                       onClearAll();
                     }}
-                    className="flex-1 py-2 px-3 bg-[#B91C1C] hover:bg-[#991B1B] text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="flex-1 py-2 px-3 bg-[#B91C1C] dark:bg-red-700 hover:bg-[#991B1B] dark:hover:bg-red-600 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Confirm Clear All</span>
@@ -779,7 +779,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmClearAll(true)}
-                className="w-full py-2.5 px-4 bg-white hover:bg-[#FEF2F2] text-[#18181B] hover:text-[#B91C1C] border border-[#E6E5E0] hover:border-[#FECACA] rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 bg-white dark:bg-slate-900 hover:bg-[#FEF2F2] dark:hover:bg-red-950/50 text-[#18181B] dark:text-slate-200 hover:text-[#B91C1C] dark:hover:text-red-400 border border-[#E6E5E0] dark:border-slate-700 hover:border-[#FECACA] dark:hover:border-red-800/70 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Clear All Local History</span>

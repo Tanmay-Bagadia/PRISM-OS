@@ -164,31 +164,31 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-receipt-title">
       <div
-        className="fixed inset-0 bg-[#18181B]/20 backdrop-blur-[2px] transition-opacity duration-300"
+        className="fixed inset-0 bg-[#18181B]/20 dark:bg-black/70 backdrop-blur-[2px] transition-opacity duration-300"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <section className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-white border-l border-[#E6E5E0] shadow-[-8px_0_24px_0_rgba(24,24,27,0.06)] z-50 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-300 ease-out">
+      <section className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-white dark:bg-slate-900 border-l border-[#E6E5E0] dark:border-slate-800 shadow-[-8px_0_24px_0_rgba(24,24,27,0.06)] dark:shadow-2xl z-50 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-300 ease-out">
         {/* Header */}
-        <div className="p-6 border-b border-[#F0EFEA] flex items-center justify-between">
+        <div className="p-6 border-b border-[#F0EFEA] dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
               className={`w-8 h-8 rounded-lg flex items-center justify-center ${
                 isWarning
-                  ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                  ? 'bg-[#FEF2F2] text-[#B91C1C] dark:bg-red-950/50 dark:text-red-400'
                   : isNoRun
-                    ? 'bg-[#F4F4F5] text-[#52525B]'
-                    : 'bg-[#ECFDF5] text-[#15803D]'
+                    ? 'bg-[#F4F4F5] text-[#52525B] dark:bg-slate-800 dark:text-slate-400'
+                    : 'bg-[#ECFDF5] text-[#15803D] dark:bg-emerald-950/50 dark:text-emerald-400'
               }`}
             >
               {isWarning ? <ShieldAlert className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
             </div>
             <div>
-              <h3 id="privacy-receipt-title" className="text-base font-semibold text-[#18181B]">
+              <h3 id="privacy-receipt-title" className="text-base font-semibold text-[#18181B] dark:text-slate-100">
                 Privacy Proof Receipt
               </h3>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-[#6B7280] dark:text-slate-400">
                 SHA-256 boundary audit of local vs. cloud data
               </p>
             </div>
@@ -197,7 +197,7 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close Privacy Proof Receipt"
-            className="w-8 h-8 rounded-lg hover:bg-[#F4F4F5] text-[#6B7280] hover:text-[#18181B] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg hover:bg-[#F4F4F5] dark:hover:bg-slate-800 text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-100 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -206,19 +206,19 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
         {/* Body */}
         <div className="p-6 flex-1 space-y-5">
           {/* Summary Ticket */}
-          <div className="rounded-xl border border-dashed border-[#D4D4D8] bg-[#F7F7F5] p-5 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E6E5E0]">
-              <span className="text-xs font-medium text-[#4B5563]">Boundary Verdict</span>
+          <div className="rounded-xl border border-dashed border-[#D4D4D8] dark:border-slate-700 bg-[#F7F7F5] dark:bg-slate-950/80 p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E5E0] dark:border-slate-800">
+              <span className="text-xs font-medium text-[#4B5563] dark:text-slate-400">Boundary Verdict</span>
               {isNoRun ? (
-                <span className="text-xs font-semibold text-[#52525B]">No Run Executed Yet</span>
+                <span className="text-xs font-semibold text-[#52525B] dark:text-slate-400">No Run Executed Yet</span>
               ) : isWarning ? (
-                <span className="text-xs font-bold text-[#B91C1C] flex items-center gap-1.5">
+                <span className="text-xs font-bold text-[#B91C1C] dark:text-red-400 flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   <span>{proof?.rawPiiLeakCount || 1} Boundary Alert(s)</span>
                 </span>
               ) : (
-                <span className="text-xs font-bold text-[#15803D] flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#15803D] animate-pulse" />
+                <span className="text-xs font-bold text-[#15803D] dark:text-emerald-400 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#15803D] dark:bg-emerald-400 animate-pulse" />
                   <span>
                     {verdict === 'VERIFIED_LOCAL_ONLY'
                       ? 'Verified 100% Local (0 B Cloud)'
@@ -229,26 +229,26 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
             </div>
 
             {!isNoRun && verdict !== 'VERIFIED_LOCAL_ONLY' && (
-              <p className="text-[11px] text-[#4B5563] leading-relaxed">
+              <p className="text-[11px] text-[#4B5563] dark:text-slate-400 leading-relaxed">
                 Defense-in-depth local redaction — inspect the outbound topology below or run the Leakage Simulator to verify residual re-identification risk.
               </p>
             )}
 
             {/* Kept On-Device vs. Sent to Cloud */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-lg bg-white border border-[#E6E5E0] px-3 py-2">
-                <div className="text-[10px] uppercase tracking-wider text-[#6B7280] font-semibold">
+              <div className="rounded-lg bg-white dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-800 px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wider text-[#6B7280] dark:text-slate-400 font-semibold">
                   Kept On-Device
                 </div>
-                <div className="text-sm font-bold text-[#18181B] font-mono tabular-nums mt-0.5">
+                <div className="text-sm font-bold text-[#18181B] dark:text-slate-100 font-mono tabular-nums mt-0.5">
                   {proof ? `${proof.localBytesKept.toLocaleString()} B` : '0 B'}
                 </div>
               </div>
-              <div className="rounded-lg bg-white border border-[#E6E5E0] px-3 py-2">
-                <div className="text-[10px] uppercase tracking-wider text-[#6B7280] font-semibold">
+              <div className="rounded-lg bg-white dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-800 px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wider text-[#6B7280] dark:text-slate-400 font-semibold">
                   Sent to Cloud
                 </div>
-                <div className="text-sm font-bold text-[#15803D] font-mono tabular-nums mt-0.5">
+                <div className="text-sm font-bold text-[#15803D] dark:text-emerald-400 font-mono tabular-nums mt-0.5">
                   {proof ? `${proof.cloudBytesSent.toLocaleString()} B` : '0 B'}
                 </div>
               </div>
@@ -257,36 +257,36 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
             {/* 3-Step Execution Chain */}
             {!isNoRun && (
               <div className="space-y-2.5 pt-1">
-                <span className="text-[11px] uppercase tracking-wider text-[#6B7280] font-bold">
+                <span className="text-[11px] uppercase tracking-wider text-[#6B7280] dark:text-slate-400 font-bold">
                   Execution Chain
                 </span>
 
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#E4E4DF] text-[#18181B] text-[11px] font-bold flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-[#E4E4DF] dark:bg-slate-800 text-[#18181B] dark:text-slate-100 text-[11px] font-bold flex items-center justify-center">
                       1
                     </span>
-                    <span className="font-medium text-[#18181B]">Local Topology Extraction</span>
+                    <span className="font-medium text-[#18181B] dark:text-slate-100">Local Topology Extraction</span>
                   </div>
-                  <span className="text-[11px] font-mono text-[#15803D] bg-[#ECFDF5] px-2 py-0.5 rounded border border-[#A7F3D0]">
+                  <span className="text-[11px] font-mono text-[#15803D] dark:text-emerald-400 bg-[#ECFDF5] dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-[#A7F3D0] dark:border-emerald-800/70">
                     {stage1?.fallbackUsed ? 'Local Scrubber' : stage1?.inferenceSource || 'ON_DEVICE'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#E4E4DF] text-[#18181B] text-[11px] font-bold flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-[#E4E4DF] dark:bg-slate-800 text-[#18181B] dark:text-slate-100 text-[11px] font-bold flex items-center justify-center">
                       2
                     </span>
-                    <span className="font-medium text-[#18181B]">Blueprint Reasoning</span>
+                    <span className="font-medium text-[#18181B] dark:text-slate-100">Blueprint Reasoning</span>
                   </div>
                   <span
                     className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
                       stage2?.cacheStatus === 'hit'
-                        ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
+                        ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A] dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-800/70'
                         : stage2?.inferenceSource === 'IN_CLOUD'
-                          ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
-                          : 'bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0]'
+                          ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-800/70'
+                          : 'bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0] dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800/70'
                     }`}
                   >
                     {stage2?.cacheStatus === 'hit'
@@ -297,12 +297,12 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
 
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#E4E4DF] text-[#18181B] text-[11px] font-bold flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-[#E4E4DF] dark:bg-slate-800 text-[#18181B] dark:text-slate-100 text-[11px] font-bold flex items-center justify-center">
                       3
                     </span>
-                    <span className="font-medium text-[#18181B]">Grounded Local Hydration</span>
+                    <span className="font-medium text-[#18181B] dark:text-slate-100">Grounded Local Hydration</span>
                   </div>
-                  <span className="text-[11px] font-mono text-[#15803D] bg-[#ECFDF5] px-2 py-0.5 rounded border border-[#A7F3D0]">
+                  <span className="text-[11px] font-mono text-[#15803D] dark:text-emerald-400 bg-[#ECFDF5] dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-[#A7F3D0] dark:border-emerald-800/70">
                     {stage3?.inferenceSource || 'ON_DEVICE'} (0 B)
                   </span>
                 </div>
@@ -311,37 +311,37 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
 
             {/* Boundary Checks */}
             {proof && proof.checks.length > 0 && (
-              <div className="space-y-1.5 pt-2 border-t border-[#E6E5E0]">
-                <span className="text-[11px] uppercase tracking-wider text-[#6B7280] font-bold">
+              <div className="space-y-1.5 pt-2 border-t border-[#E6E5E0] dark:border-slate-800">
+                <span className="text-[11px] uppercase tracking-wider text-[#6B7280] dark:text-slate-400 font-bold">
                   Boundary Checks
                 </span>
                 {proof.checks.map((chk) => (
                   <div key={chk.id} className="flex items-start justify-between gap-2 text-[11px]">
-                    <div className="flex items-center gap-1.5 text-[#18181B] font-medium">
+                    <div className="flex items-center gap-1.5 text-[#18181B] dark:text-slate-100 font-medium">
                       {chk.passed ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400 shrink-0" />
                       ) : (
-                        <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C] shrink-0" />
+                        <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C] dark:text-red-400 shrink-0" />
                       )}
                       <span>{chk.label}</span>
                     </div>
-                    <span className="text-[#6B7280] font-mono text-right">{chk.detail}</span>
+                    <span className="text-[#6B7280] dark:text-slate-400 font-mono text-right">{chk.detail}</span>
                   </div>
                 ))}
               </div>
             )}
 
             {/* Real Telemetry & Digest Footer */}
-            <div className="pt-3 border-t border-[#E6E5E0] flex items-center justify-between text-xs text-[#6B7280]">
+            <div className="pt-3 border-t border-[#E6E5E0] dark:border-slate-800 flex items-center justify-between text-xs text-[#6B7280] dark:text-slate-400">
               <span>
                 Latency:{' '}
-                <strong className="text-[#18181B] font-semibold tabular-nums">
+                <strong className="text-[#18181B] dark:text-slate-100 font-semibold tabular-nums">
                   {proof ? `${proof.totalLatencyMs}ms` : '—'}
                 </strong>
               </span>
               <span title={proof?.topologyHash || proof?.proofDigest || ''}>
                 Digest:{' '}
-                <strong className="font-mono text-[#18181B]">
+                <strong className="font-mono text-[#18181B] dark:text-slate-100">
                   {shortHash(proof?.topologyHash || proof?.proofDigest)}
                 </strong>
               </span>
@@ -349,29 +349,29 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
           </div>
 
           {/* Proof Bundle JSON */}
-          <details className="group bg-white rounded-xl border border-[#E6E5E0] p-3.5 text-xs cursor-pointer">
-            <summary className="font-medium text-[#18181B] flex items-center justify-between list-none">
+          <details className="group bg-white dark:bg-slate-900 rounded-xl border border-[#E6E5E0] dark:border-slate-800 p-3.5 text-xs cursor-pointer">
+            <summary className="font-medium text-[#18181B] dark:text-slate-100 flex items-center justify-between list-none">
               <span className="flex items-center gap-1.5 font-medium">
-                <Code className="w-4 h-4 text-[#6B7280]" />
+                <Code className="w-4 h-4 text-[#6B7280] dark:text-slate-400" />
                 <span>Verifiable Proof Bundle (prism-privacy-proof-v1)</span>
               </span>
-              <ChevronDown className="w-4 h-4 text-[#6B7280] group-open:rotate-180 transition-transform" />
+              <ChevronDown className="w-4 h-4 text-[#6B7280] dark:text-slate-400 group-open:rotate-180 transition-transform" />
             </summary>
-            <pre className="mt-3 p-3 bg-[#18181B] text-[#A7F3D0] rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
+            <pre className="mt-3 p-3 bg-[#18181B] dark:bg-slate-950 text-[#A7F3D0] dark:text-emerald-300 border border-transparent dark:border-slate-800 rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
               {proofJson || 'Computing proof bundle...'}
             </pre>
           </details>
 
           {/* Stage 1 Abstract Topology */}
-          <details className="group bg-white rounded-xl border border-[#E6E5E0] p-3.5 text-xs cursor-pointer">
-            <summary className="font-medium text-[#18181B] flex items-center justify-between list-none">
+          <details className="group bg-white dark:bg-slate-900 rounded-xl border border-[#E6E5E0] dark:border-slate-800 p-3.5 text-xs cursor-pointer">
+            <summary className="font-medium text-[#18181B] dark:text-slate-100 flex items-center justify-between list-none">
               <span className="flex items-center gap-1.5 font-medium">
-                <Lock className="w-4 h-4 text-[#15803D]" />
+                <Lock className="w-4 h-4 text-[#15803D] dark:text-emerald-400" />
                 <span>
                   Stage 1 Abstract Topology {proof && topology ? `(${proof.topologyBytes} B)` : ''}
                 </span>
               </span>
-              <ChevronDown className="w-4 h-4 text-[#6B7280] group-open:rotate-180 transition-transform" />
+              <ChevronDown className="w-4 h-4 text-[#6B7280] dark:text-slate-400 group-open:rotate-180 transition-transform" />
             </summary>
             {topology ? (
               <div className="mt-3 space-y-2">
@@ -379,32 +379,32 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopy('topology')}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-[#6B7280] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-100 hover:bg-[#F4F4F5] dark:hover:bg-slate-800 transition-colors"
                     title="Copy Abstract Topology JSON"
                   >
-                    {copiedTopo ? <Check className="w-3.5 h-3.5 text-[#15803D]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedTopo ? <Check className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedTopo ? 'Copied' : 'Copy JSON'}</span>
                   </button>
                 </div>
-                <pre className="p-3 bg-[#18181B] text-[#A7F3D0] rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
+                <pre className="p-3 bg-[#18181B] dark:bg-slate-950 text-[#A7F3D0] dark:text-emerald-300 border border-transparent dark:border-slate-800 rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
                   {topoJson}
                 </pre>
               </div>
             ) : (
-              <p className="mt-3 text-xs text-[#6B7280] italic">
+              <p className="mt-3 text-xs text-[#6B7280] dark:text-slate-400 italic">
                 Stage 1 executes on-device when you run an analysis.
               </p>
             )}
           </details>
 
           {/* Stage 2 Reasoning Blueprint */}
-          <details className="group bg-white rounded-xl border border-[#E6E5E0] p-3.5 text-xs cursor-pointer">
-            <summary className="font-medium text-[#18181B] flex items-center justify-between list-none">
+          <details className="group bg-white dark:bg-slate-900 rounded-xl border border-[#E6E5E0] dark:border-slate-800 p-3.5 text-xs cursor-pointer">
+            <summary className="font-medium text-[#18181B] dark:text-slate-100 flex items-center justify-between list-none">
               <span className="flex items-center gap-1.5 font-medium">
-                <Code className="w-4 h-4 text-[#1D4ED8]" />
+                <Code className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400" />
                 <span>Stage 2 Reasoning Blueprint</span>
               </span>
-              <ChevronDown className="w-4 h-4 text-[#6B7280] group-open:rotate-180 transition-transform" />
+              <ChevronDown className="w-4 h-4 text-[#6B7280] dark:text-slate-400 group-open:rotate-180 transition-transform" />
             </summary>
             {blueprint ? (
               <div className="mt-3 space-y-2">
@@ -412,19 +412,19 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopy('blueprint')}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-[#6B7280] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-100 hover:bg-[#F4F4F5] dark:hover:bg-slate-800 transition-colors"
                     title="Copy Blueprint JSON"
                   >
-                    {copiedBp ? <Check className="w-3.5 h-3.5 text-[#15803D]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedBp ? <Check className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedBp ? 'Copied' : 'Copy JSON'}</span>
                   </button>
                 </div>
-                <pre className="p-3 bg-[#18181B] text-[#A7F3D0] rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
+                <pre className="p-3 bg-[#18181B] dark:bg-slate-950 text-[#A7F3D0] dark:text-emerald-300 border border-transparent dark:border-slate-800 rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
                   {bpJson}
                 </pre>
               </div>
             ) : (
-              <p className="mt-3 text-xs text-[#6B7280] italic">
+              <p className="mt-3 text-xs text-[#6B7280] dark:text-slate-400 italic">
                 Stage 2 synthesizes abstract logic over the sanitized topology.
               </p>
             )}
@@ -435,8 +435,8 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
               role="status"
               className={`px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center gap-2 ${
                 verifyResult.valid
-                  ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-                  : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                  ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D] dark:bg-emerald-950/50 dark:border-emerald-800/70 dark:text-emerald-400'
+                  : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C] dark:bg-red-950/50 dark:border-red-800/70 dark:text-red-400'
               }`}
             >
               {verifyResult.valid ? (
@@ -450,12 +450,12 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-[#F0EFEA] bg-[#F7F7F5] flex flex-col gap-2">
+        <div className="p-6 border-t border-[#F0EFEA] dark:border-slate-800 bg-[#F7F7F5] dark:bg-slate-950/80 flex flex-col gap-2">
           {onOpenLeakageSimulator && (
             <button
               type="button"
               onClick={onOpenLeakageSimulator}
-              className="w-full py-2 px-3 bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#A7F3D0] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full py-2 px-3 bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#A7F3D0] dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 dark:text-emerald-400 dark:border-emerald-800/70 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>Run Privacy Leakage Simulator</span>
@@ -466,7 +466,7 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
               type="button"
               onClick={handleDownloadVerification}
               disabled={!proof || isNoRun}
-              className="py-2.5 px-3 bg-[#18181B] hover:bg-[#27272A] text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
+              className="py-2.5 px-3 bg-[#18181B] hover:bg-[#27272A] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download Proof</span>
@@ -475,7 +475,7 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
             <button
               type="button"
               onClick={() => verifyInputRef.current?.click()}
-              className="py-2.5 px-3 bg-white hover:bg-[#F4F4F5] text-[#18181B] border border-[#E6E5E0] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="py-2.5 px-3 bg-white hover:bg-[#F4F4F5] dark:bg-slate-900 dark:hover:bg-slate-800 text-[#18181B] dark:text-slate-100 border border-[#E6E5E0] dark:border-slate-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Verify Proof (.json)</span>
@@ -488,7 +488,7 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
               className="hidden"
             />
           </div>
-          <p className="text-center text-[11px] text-[#6B7280]">
+          <p className="text-center text-[11px] text-[#6B7280] dark:text-slate-500">
             Local SHA-256 integrity &amp; boundary audit (no remote attestation server).
           </p>
         </div>

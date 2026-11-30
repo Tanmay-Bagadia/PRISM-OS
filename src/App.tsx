@@ -14,6 +14,7 @@ import {
 } from './lib/prism/tutorialSteps';
 import { useVaultHistory, type ToastOptions } from './hooks/useVaultHistory';
 import { usePrismAnalysis } from './hooks/usePrismAnalysis';
+import { useTheme } from './hooks/useTheme';
 
 const PrivacyReceiptDrawer = React.lazy(() =>
   import('./components/PrivacyReceiptDrawer').then((m) => ({ default: m.PrivacyReceiptDrawer }))
@@ -39,6 +40,7 @@ const MobileBlueprintDrawer = React.lazy(() =>
 );
 
 export const App: React.FC = () => {
+  const { isDark, toggleTheme } = useTheme();
   const [files, setFiles] = React.useState<ScenarioFile[]>([]);
   const [activeFileId, setActiveFileId] = React.useState<string>('');
   const [posture, setPosture] = React.useState<CognitivePosture>('vault');
@@ -188,7 +190,7 @@ export const App: React.FC = () => {
     files.length > 0 || prompt.length > 0 || Boolean(analysis.topology || analysis.blueprint);
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#18181B] flex flex-col font-sans selection:bg-[#ECFDF5] selection:text-[#15803D] pb-28 sm:pb-36">
+    <div className="min-h-screen bg-[#F7F7F5] dark:bg-slate-950 text-[#18181B] dark:text-slate-100 flex flex-col font-sans selection:bg-[#ECFDF5] selection:text-[#15803D] dark:selection:bg-emerald-950 dark:selection:text-emerald-300 pb-28 sm:pb-36 transition-colors">
       <ExecutionToast
         message={toastState?.message || null}
         dotColor={toastState?.dotColor}
@@ -219,6 +221,8 @@ export const App: React.FC = () => {
         onClearSession={handleClearSession}
         hasActiveSession={hasActiveSession}
         canExport={Boolean(analysis.hydratedReport.trim()) && !analysis.isRunning}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
       />
 
       <RelayWorkspace
