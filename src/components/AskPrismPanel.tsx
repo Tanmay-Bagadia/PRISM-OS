@@ -23,6 +23,118 @@ const QUICK_ASK_CHIPS = [
   'Summarize the recommended action steps',
 ] as const;
 
+function cleanLatexArtifacts(text: string): string {
+  return text
+    .replace(/\\\[|\\\]|\\\(|\\\)/g, '')
+    .replace(/\\times/g, '×')
+    .replace(/\\div/g, '÷')
+    .replace(/\\approx/g, '≈')
+    .replace(/\\leq?/g, '≤')
+    .replace(/\\geq?/g, '≥')
+    .replace(/\\text\{([^}]*)\}/g, '$1')
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1 / $2')
+    .replace(/\$([^$\n]{1,60})\$/g, (full, inner: string) =>
+      /[\\^_{}=+\-*/<>]/.test(inner) ? inner : full
+    );
+}
+
+function renderInlineFormatting(line: string, keyPrefix: string): React.ReactNode[] {
+  const tokens = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+      return (
+        <strong key={`${keyPrefix}_${idx}`} className="font-semibold text-[#18181B]">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+      return (
+        <code
+          key={`${keyPrefix}_${idx}`}
+          className="px-1.5 py-0.5 rounded bg-[#F7F7F5] border border-[#E6E5E0] font-mono text-[11px] text-[#18181B]"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={`${keyPrefix}_${idx}`}>{token}</React.Fragment>;
+  });
+}
+
+function renderFormattedMessage(content: string, isUser: boolean): React.ReactNode {
+  if (isUser) {
+    return <p className="whitespace-pre-wrap break-words">{content}</p>;
+  }
+
+  const cleaned = cleanLatexArtifacts(content);
+  const lines = cleaned.split(/\r?\n/);
+  const nodes: React.ReactNode[] = [];
+  let listItems: { ordered: boolean; text: string }[] = [];
+
+  const flushList = (keySeed: number) => {
+    if (listItems.length === 0) return;
+    const isOrdered = listItems[0]!.ordered;
+    const ListTag = isOrdered ? 'ol' : 'ul';
+    nodes.push(
+      <ListTag
+        key={`list_${keySeed}`}
+        className={`${isOrdered ? 'list-decimal' : 'list-disc'} pl-5 space-y-1 my-1.5`}
+      >
+        {listItems.map((item, idx) => (
+          <li key={`li_${keySeed}_${idx}`} className="break-words">
+            {renderInlineFormatting(item.text, `li_${keySeed}_${idx}`)}
+          </li>
+        ))}
+      </ListTag>
+    );
+    listItems = [];
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      flushList(idx);
+      return;
+    }
+
+    const bulletMatch = trimmed.match(/^(?:•|-|\*)\s+(.+)$/);
+    if (bulletMatch && bulletMatch[1]) {
+      if (listItems.length > 0 && listItems[0]!.ordered) flushList(idx);
+      listItems.push({ ordered: false, text: bulletMatch[1] });
+      return;
+    }
+
+    const orderedMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+    if (orderedMatch && orderedMatch[1]) {
+      if (listItems.length > 0 && !listItems[0]!.ordered) flushList(idx);
+      listItems.push({ ordered: true, text: orderedMatch[1] });
+      return;
+    }
+
+    flushList(idx);
+
+    const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
+    if (headingMatch && headingMatch[1]) {
+      nodes.push(
+        <p key={`h_${idx}`} className="font-semibold text-[#18181B] mt-2 first:mt-0">
+          {renderInlineFormatting(headingMatch[1], `h_${idx}`)}
+        </p>
+      );
+      return;
+    }
+
+    nodes.push(
+      <p key={`p_${idx}`} className="break-words">
+        {renderInlineFormatting(trimmed, `p_${idx}`)}
+      </p>
+    );
+  });
+
+  flushList(lines.length);
+  return <div className="space-y-1.5">{nodes}</div>;
+}
+
 export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
   messages,
   onAsk,
@@ -130,7 +242,7 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
                     </div>
                   )}
 
-                  <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                  {renderFormattedMessage(msg.content, isUser)}
 
                   {!isUser && msg.groundedCitations.length > 0 && (
                     <div className="mt-3 pt-2.5 border-t border-[#F0EFEA] flex flex-wrap gap-1.5">

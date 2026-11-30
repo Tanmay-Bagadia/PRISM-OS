@@ -30,12 +30,18 @@ const SCRUB_RULES: ReadonlyArray<ScrubRule> = [
     pattern: /\b\d{2}-\d{7}\b/g,
     replacement: '[EIN_REDACTED]',
   },
-  // 2.6. Labeled NPI / MRN / EIN / Tax / Routing / Account IDs
+  // 2.6. Labeled NPI / MRN / EIN / Tax / PAN / Routing / Account IDs
   {
     name: 'labeled_ids',
     pattern:
-      /\b(NPI|MRN|EIN|Tax\s*ID|Routing(?:\s+Number)?|Account(?:\s+(?:ID|Number|No\.?))?)\s*(?::|#|:?\s*#)\s*(?=[A-Za-z0-9-]*\d)([A-Za-z0-9][A-Za-z0-9-]{3,})\b/gi,
+      /\b(NPI|MRN|EIN|PAN|Passport|Member\s*ID|Policy(?:\s*No\.?)?|Tax\s*ID|Routing(?:\s+Number)?|Account(?:\s+(?:ID|Number|No\.?))?)\s*(?::|#|:?\s*#)\s*(?=[A-Za-z0-9-]*\d)([A-Za-z0-9][A-Za-z0-9-]{3,})\b/gi,
     replacement: '$1: [ID_REDACTED]',
+  },
+  // 2.7. Indian PAN & Aadhaar national IDs
+  {
+    name: 'national_id',
+    pattern: /\b[A-Z]{5}\d{4}[A-Z]\b|\b\d{4}\s\d{4}\s\d{4}\b/g,
+    replacement: '[ID_REDACTED]',
   },
   // 3. Email Addresses
   {
@@ -43,7 +49,12 @@ const SCRUB_RULES: ReadonlyArray<ScrubRule> = [
     pattern: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g,
     replacement: '[EMAIL_REDACTED]',
   },
-  // 4. Phone Numbers (Various formats with optional country code & parens)
+  // 4. Phone Numbers (US & international formats with optional country code)
+  {
+    name: 'intl_phone',
+    pattern: /\+\d{1,3}[-.\s]?\(?\d{2,5}\)?[-.\s]?\d{3,5}[-.\s]?\d{3,6}\b/g,
+    replacement: '[PHONE_REDACTED]',
+  },
   {
     name: 'phone',
     pattern: /(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g,

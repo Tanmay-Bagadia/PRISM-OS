@@ -1,6 +1,7 @@
 import {
   getGenerativeModel,
   InferenceMode,
+  ThinkingLevel,
   type GenerativeModel,
 } from 'firebase/ai';
 import type {
@@ -12,7 +13,7 @@ import type {
   RemoteThresholds,
 } from '../../types/prism';
 import type { AskPrismMessage } from '../../types/askPrism';
-import { getFirebaseAI, getRemoteConfigCloudModel } from '../firebase/client';
+import { getFirebaseAI } from '../firebase/client';
 import { computeRoute } from './router';
 import { scrubPII } from './scrubber';
 
@@ -234,22 +235,22 @@ function synthesizeLocalGroundedAnswer(
 
   if (evidenceLines.length > 0) {
     parts.push(
-      `Grounded local evidence:\n${evidenceLines.map((line) => `• ${line}`).join('\n')}`
+      `Based on your local record, the most relevant findings are:\n${evidenceLines.map((line) => `• ${line}`).join('\n')}`
     );
   } else {
-    parts.push('No direct matching lines were found in the local record for this query.');
+    parts.push('No direct matching lines were found in the local record for this specific query.');
   }
 
   if (reportSections.length > 0) {
     parts.push(
-      `Report context:\n${reportSections.map((sec) => `• ${sec}`).join('\n')}`
+      `From the synthesized analysis:\n${reportSections.map((sec) => `• ${sec}`).join('\n')}`
     );
   }
 
   if (rankedSteps.length > 0) {
     parts.push(
-      `Blueprint steps:\n${rankedSteps
-        .map((s) => `• ${s.action} (${s.output})`)
+      `Recommended actions from the plan:\n${rankedSteps
+        .map((s) => `• ${s.action} — ${s.output}`)
         .join('\n')}`
     );
   }
@@ -260,18 +261,21 @@ function synthesizeLocalGroundedAnswer(
 function buildCloudPrompt(
   scrubbedQuestion: string,
   topology: AbstractTopology | null,
-  blueprint: ReasoningBlueprint | null
+  blueprint: ReasoningBlueprint | null,
+  scrubbedReportExcerpt?: string
 ): string {
-  // Zero-trust boundary: ONLY scrubbedQuestion, abstract topology, and blueprint leave the device.
+  // Zero-trust boundary: ONLY scrubbedQuestion, abstract topology, blueprint, and scrubbed excerpt leave the device.
   const payload = {
     question: scrubbedQuestion,
     topology,
     blueprint,
+    scrubbedReportExcerpt: scrubbedReportExcerpt || undefined,
   };
   return [
     'You are the PRISM-OS conversational analyst.',
-    'Answer the anonymized follow-up question concisely using ONLY the abstract topology and reasoning blueprint below.',
-    'Do not fabricate raw values or PII that are absent from the topology.',
+    'Answer the anonymized follow-up question clearly and concisely using ONLY the abstract topology, reasoning blueprint, and scrubbed report excerpt below.',
+    'Formatting rules: Use clean plain Markdown (short paragraphs, **bold** key labels, and bulleted lists). Never use LaTeX math syntax (no \\(...\\), \\[...\\], \\times, or $...$ math delimiters); write plain numbers, percentages, and operators.',
+    'Strictly reuse only the entity/metric tokens present in the payload; never invent new placeholder names or fabricate raw values.',
     JSON.stringify(payload),
   ].join('\n');
 }
@@ -335,45 +339,65 @@ export async function askPrismFollowUp(
     options.thresholds
   );
 
-  // Stage 2 Cloud Follow-Up (strictly scrubbed question + abstract topology + blueprint only)
+  // Stage 2 Cloud Follow-Up (strictly scrubbed question + abstract topology + blueprint + scrubbed excerpt)
   if (decision.useCloud) {
     const scrubbedQuestion = scrubPII(question);
+    const scrubbedExcerpt = hydratedReport.trim()
+      ? scrubPII(hydratedReport.slice(0, 1800))
+      : '';
     const cloudPrompt = buildCloudPrompt(
       scrubbedQuestion,
       options.topology,
-      options.blueprint
+      options.blueprint,
+      scrubbedExcerpt
     );
 
     if (!isVitestOrNode()) {
-      try {
-        const ai = getFirebaseAI();
-        const modelName = getRemoteConfigCloudModel('gemini-3.5-flash-lite');
-        const cloudModel: GenerativeModel = getGenerativeModel(ai, {
-          mode: InferenceMode.ONLY_IN_CLOUD,
-          inCloudParams: { model: modelName },
-        });
+      const ai = getFirebaseAI();
+      const envModel = import.meta.env.VITE_GEMINI_CLOUD_MODEL?.trim();
+      const candidateModels = Array.from(
+        new Set([...(envModel ? [envModel] : []), 'gemini-3.5-flash', 'gemini-3.5-flash-lite'])
+      );
 
-        const result = await cloudModel.generateContent(cloudPrompt);
-        const text = result.response.text().trim();
-        if (text) {
-          const rawSource = String(
-            result.response.inferenceSource || 'IN_CLOUD'
-          ).toUpperCase();
-          const inferenceSource: InferenceSource =
-            rawSource === 'ON_DEVICE' ? 'ON_DEVICE' : 'IN_CLOUD';
-          const bytesSentToCloud =
-            inferenceSource === 'IN_CLOUD'
-              ? new TextEncoder().encode(cloudPrompt).length
-              : 0;
-          return createMessage(
-            hydrateAskResponse(text, options.redactionMap),
-            inferenceSource,
-            bytesSentToCloud,
-            groundedCitations
-          );
+      for (const modelName of candidateModels) {
+        try {
+          const cloudModel: GenerativeModel = getGenerativeModel(ai, {
+            mode: InferenceMode.ONLY_IN_CLOUD,
+            inCloudParams: {
+              model: modelName,
+              generationConfig: {
+                thinkingConfig: {
+                  thinkingLevel:
+                    decision.effectivePosture === 'frontier'
+                      ? ThinkingLevel.HIGH
+                      : ThinkingLevel.LOW,
+                },
+              },
+            },
+          });
+
+          const result = await cloudModel.generateContent(cloudPrompt);
+          const text = result.response.text().trim();
+          if (text) {
+            const rawSource = String(
+              result.response.inferenceSource || 'IN_CLOUD'
+            ).toUpperCase();
+            const inferenceSource: InferenceSource =
+              rawSource === 'ON_DEVICE' ? 'ON_DEVICE' : 'IN_CLOUD';
+            const bytesSentToCloud =
+              inferenceSource === 'IN_CLOUD'
+                ? new TextEncoder().encode(cloudPrompt).length
+                : 0;
+            return createMessage(
+              hydrateAskResponse(text, options.redactionMap),
+              inferenceSource,
+              bytesSentToCloud,
+              groundedCitations
+            );
+          }
+        } catch {
+          // Try next model in fallback chain
         }
-      } catch {
-        // Fall through gracefully to local grounded synthesis
       }
     }
   }
