@@ -7,6 +7,7 @@ import type {
   StageTelemetry,
 } from '../types/prism';
 import type { MetricDelta, VaultFolder } from '../types/longitudinal';
+import type { MultiRunMatrix } from '../lib/prism/diffEngine';
 import type { BenchmarkFinding } from '../types/benchmark';
 import {
   BenchmarkReferenceInput,
@@ -65,6 +66,7 @@ interface RelayWorkspaceProps {
   onToggleOffline?: () => void;
   onOpenSafeExport?: () => void;
   metricDeltas?: MetricDelta[];
+  multiRunComparison?: MultiRunMatrix | null;
   comparedSessionTitle?: string | null;
   onClearComparison?: () => void;
   onReplanWithTrend?: () => void;
@@ -150,6 +152,7 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
   onFollowUpOffline,
   onOpenSafeExport,
   metricDeltas = [],
+  multiRunComparison = null,
   comparedSessionTitle,
   onClearComparison,
   onReplanWithTrend,
@@ -769,6 +772,56 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
                   )}
                 </div>
               </div>
+
+              {multiRunComparison && multiRunComparison.rows.length > 0 && (
+                <div className="overflow-x-auto rounded-xl border border-[#E6E5E0]">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-[#F7F7F5] border-b border-[#E6E5E0] text-[#4B5563]">
+                        <th className="py-2 px-3 font-semibold whitespace-nowrap">Metric</th>
+                        {multiRunComparison.runs.map((r, idx) => (
+                          <th key={r.id} className="py-2 px-3 font-semibold whitespace-nowrap">
+                            <span className="text-[10px] text-[#6B7280] mr-1">#{idx + 1}</span>
+                            {r.title.length > 18 ? `${r.title.slice(0, 18)}…` : r.title}
+                          </th>
+                        ))}
+                        <th className="py-2 px-3 font-semibold whitespace-nowrap">Net Change</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0EFEA]">
+                      {multiRunComparison.rows.map((row) => {
+                        const d = row.netDelta;
+                        const sign = d && d.percentChange > 0 ? '+' : '';
+                        const deltaColor = !d
+                          ? 'text-[#6B7280]'
+                          : d.direction === 'IMPROVED'
+                            ? 'text-[#15803D] font-semibold'
+                            : d.direction === 'WORSENED'
+                              ? 'text-[#BE123C] font-semibold'
+                              : 'text-[#4B5563]';
+                        return (
+                          <tr key={row.name} className="bg-white hover:bg-[#F7F7F5]/50">
+                            <td className="py-2 px-3 font-medium text-[#18181B] whitespace-nowrap">
+                              {row.name}
+                            </td>
+                            {row.values.map((val, idx) => (
+                              <td
+                                key={`${row.name}_${idx}`}
+                                className="py-2 px-3 font-mono tabular-nums text-[#18181B] whitespace-nowrap"
+                              >
+                                {val ?? '—'}
+                              </td>
+                            ))}
+                            <td className={`py-2 px-3 font-mono tabular-nums whitespace-nowrap ${deltaColor}`}>
+                              {d ? `${sign}${d.percentChange}% (${d.direction})` : '—'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
               {metricDeltas.length > 0 ? (
                 <div className="flex flex-wrap gap-2">

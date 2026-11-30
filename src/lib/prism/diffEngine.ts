@@ -293,6 +293,84 @@ export function sanitizeDiffTopology(diff: DiffTopology): DiffTopology {
   };
 }
 
+export interface MultiRunSeriesRow {
+  name: string;
+  values: Array<string | null>;
+  netDelta: MetricDelta | null;
+}
+
+export interface MultiRunMatrix {
+  runs: Array<{ id: string; title: string; timestamp: string }>;
+  rows: MultiRunSeriesRow[];
+  netDeltas: MetricDelta[];
+}
+
+/**
+ * Computes a chronological multi-run comparison matrix across 2..N local VaultSessions.
+ * Keeps raw values strictly on-device while deriving net baseline -> latest deltas.
+ */
+export function computeMultiRunMatrix(sessions: ReadonlyArray<{
+  id: string;
+  title: string;
+  timestamp: string;
+  metrics: ExtractedMetric[];
+}>): MultiRunMatrix {
+  if (sessions.length === 0) {
+    return { runs: [], rows: [], netDeltas: [] };
+  }
+
+  const ordered = [...sessions].sort(
+    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+  );
+
+  const first = ordered[0]!;
+  const last = ordered[ordered.length - 1]!;
+  const netDeltas = ordered.length >= 2 ? computeMetricDeltas(first.metrics, last.metrics) : [];
+  const deltaByNorm = new Map<string, MetricDelta>();
+  for (const d of netDeltas) {
+    deltaByNorm.set(normalizeMetricName(d.metricName), d);
+  }
+
+  const metricOrder: Array<{ norm: string; displayName: string }> = [];
+  const seenNorms = new Set<string>();
+  const runMaps = ordered.map((s) => {
+    const map = new Map<string, ExtractedMetric>();
+    for (const m of s.metrics) {
+      const norm = normalizeMetricName(m.name);
+      if (!norm) continue;
+      if (!map.has(norm)) map.set(norm, m);
+      if (!seenNorms.has(norm)) {
+        seenNorms.add(norm);
+        metricOrder.push({ norm, displayName: m.name });
+      }
+    }
+    return map;
+  });
+
+  const rows: MultiRunSeriesRow[] = metricOrder
+    .map(({ norm, displayName }) => {
+      const values = runMaps.map((m) => m.get(norm)?.rawDisplay ?? null);
+      const presentCount = values.filter((v) => v !== null).length;
+      if (ordered.length >= 2 && presentCount < 2) return null;
+      return {
+        name: displayName,
+        values,
+        netDelta: deltaByNorm.get(norm) ?? null,
+      };
+    })
+    .filter((r): r is MultiRunSeriesRow => r !== null);
+
+  return {
+    runs: ordered.map((s) => ({
+      id: s.id,
+      title: s.title || 'Untitled Snapshot',
+      timestamp: s.timestamp,
+    })),
+    rows,
+    netDeltas,
+  };
+}
+
 /**
  * Maps local metric deltas into a zero-PII prism-diff-v1 topology safe for cloud reasoning.
  */

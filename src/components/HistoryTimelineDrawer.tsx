@@ -30,6 +30,7 @@ interface HistoryTimelineDrawerProps {
   onDeleteFolder: (id: string) => void | Promise<void>;
   onMoveSessionToFolder: (sessionId: string, folderId: string | null) => void | Promise<void>;
   onCompareRuns: (baselineSession: VaultSession, targetSession: VaultSession) => void;
+  onCompareMultipleRuns?: (sessions: VaultSession[]) => void;
   onCompareWithCurrent?: (session: VaultSession) => void;
   onExportSession?: (session: VaultSession) => void;
   canCompare?: boolean;
@@ -62,6 +63,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
   onDeleteFolder,
   onMoveSessionToFolder,
   onCompareRuns,
+  onCompareMultipleRuns,
   onCompareWithCurrent,
   onExportSession,
   canCompare = false,
@@ -139,18 +141,25 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
     return sessions.filter((s) => s.folderId === activeFilter);
   }, [sessions, activeFilter]);
 
+  const selectedSessions = useMemo(
+    () =>
+      validSelectedIds
+        .map((id) => sessions.find((s) => s.id === id))
+        .filter((s): s is VaultSession => Boolean(s)),
+    [validSelectedIds, sessions]
+  );
+
   const handleToggleSelectRun = (sessionId: string) => {
     setSelectedRunIds((prev) => {
       const valid = prev.filter((id) => sessions.some((s) => s.id === id));
       if (valid.includes(sessionId)) {
         return valid.filter((id) => id !== sessionId);
       }
-      if (valid.length < 2) {
+      if (valid.length < 6) {
         return [...valid, sessionId];
       }
-      // Replace the 2nd (Target) run when 2 are already selected
-      const firstId = valid[0];
-      return firstId ? [firstId, sessionId] : [sessionId];
+      // Replace the oldest extra target if already at 6 runs
+      return [...valid.slice(0, 5), sessionId];
     });
   };
 
@@ -581,9 +590,9 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                         title={
                           isSelectedForCompare
                             ? 'Remove from comparison selection'
-                            : validSelectedIds.length === 2
-                              ? 'Replace Run B (Target) with this run'
-                              : 'Select this run for 2-run comparison'
+                            : validSelectedIds.length >= 6
+                              ? 'Maximum 6 runs selected; replaces 6th slot'
+                              : 'Select this run for multi-run comparison'
                         }
                         className={`inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium border transition-colors shrink-0 cursor-pointer ${
                           isSelectedForCompare
@@ -597,11 +606,15 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                           <Square className="w-3.5 h-3.5 shrink-0 text-[#6B7280]" />
                         )}
                         <span>
-                          {isRunA
-                            ? 'Selected (A)'
-                            : isRunB
-                              ? 'Selected (B)'
-                              : 'Select for Compare'}
+                          {validSelectedIds.length <= 2
+                            ? isRunA
+                              ? 'Selected (A)'
+                              : isRunB
+                                ? 'Selected (B)'
+                                : 'Select for Compare'
+                            : isSelectedForCompare
+                              ? `Selected (#${validSelectedIds.indexOf(session.id) + 1})`
+                              : 'Add to Compare'}
                         </span>
                       </button>
                     </div>
@@ -644,7 +657,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
             {validSelectedIds.length === 1 && runA && (
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs text-[#15803D] font-medium truncate">
-                  Select 1 more run to compare (Baseline:{' '}
+                  Select 1 or more runs to compare (Baseline:{' '}
                   <span className="font-semibold">{runA.title || 'Untitled Snapshot'}</span>)
                 </p>
                 <button
@@ -691,10 +704,43 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
                     onClick={() => onCompareRuns(runA, runB)}
                     className="flex-1 py-2 px-3 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <span>Compare Selected Runs</span>
+                    <span>Compare 2 Selected Runs</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
+              </div>
+            )}
+
+            {validSelectedIds.length >= 3 && selectedSessions.length >= 3 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#15803D]">
+                  <span className="font-semibold truncate">
+                    {selectedSessions.length} Runs Selected (Chronological Trajectory)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleClearSelection}
+                    className="text-xs font-semibold text-[#15803D] hover:underline shrink-0 cursor-pointer"
+                  >
+                    Clear Selection
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onCompareMultipleRuns) {
+                      onCompareMultipleRuns(selectedSessions);
+                    } else {
+                      const first = selectedSessions[0]!;
+                      const last = selectedSessions[selectedSessions.length - 1]!;
+                      onCompareRuns(first, last);
+                    }
+                  }}
+                  className="w-full py-2 px-3 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <span>Compare {selectedSessions.length} Runs</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             )}
           </div>
