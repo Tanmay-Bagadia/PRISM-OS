@@ -136,7 +136,7 @@ const ID_RULES: ReadonlyArray<{ pattern: RegExp; placeholder: string }> = [
 
 const FINANCIAL_RULES: ReadonlyArray<{ pattern: RegExp; placeholder: string }> = [
   {
-    pattern: /[+-]?[$€£¥₹]\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?|[+-]?[$€£¥₹]\s?\d+(?:\.\d{2})?/g,
+    pattern: /[+-]?[$€£¥₹]\s?\d{1,3}(?:,\d{2,3})*(?:\.\d{2})?|[+-]?[$€£¥₹]\s?\d+(?:\.\d{2})?/g,
     placeholder: '[REDACTED_AMOUNT]',
   },
   {

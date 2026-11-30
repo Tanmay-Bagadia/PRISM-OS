@@ -40,7 +40,7 @@ interface ExtractedCandidate {
 
 function buildCandidateFromRawValue(rawLabel: string, rawVal: string): ExtractedCandidate | null {
   const numMatch = rawVal.match(
-    /([\$€£]?)\s*([0-9]+(?:[.,][0-9]+)*(?:\/[0-9]+)?)\s*(months?|mo|k|M|B|ng\/mL|mg\/dL|mEq\/L|bpm|mmHg|hrs|min|days|%|\/mo|\/yr|RSUs)?/i
+    /([\$€£₹]?)\s*([0-9]+(?:[.,][0-9]+)*(?:\/[0-9]+)?)\s*(mg\/dL|ng\/mL|mEq\/L|mmHg|months?|mo|hrs|min|days|RSUs|Crore|INR|%|\/mo|\/yr|(?:k|M|B)(?![A-Za-z]))?/i
   );
   if (!numMatch || !numMatch[2]) return null;
 
@@ -50,7 +50,10 @@ function buildCandidateFromRawValue(rawLabel: string, rawVal: string): Extracted
   const currency = numMatch[1] || '';
   let unit = numMatch[3] || '';
   const valueStr = `${currency}${numMatch[2]}`;
-  if (rawVal.includes('%') && !unit) unit = '%';
+  const primarySegment = rawVal.split('(')[0] || '';
+  if (!currency && !unit && primarySegment.includes('%')) {
+    unit = '%';
+  }
 
   const explMatch = rawVal.match(/\(([^)]+)\)/);
   const explanation = explMatch && explMatch[1] ? explMatch[1] : '';
@@ -66,10 +69,13 @@ function buildCandidateFromRawValue(rawLabel: string, rawVal: string): Extracted
   );
   const severity: ExtractedCandidate['severity'] = isCrit ? 'critical' : isWarn ? 'warning' : 'optimal';
 
+  const defaultCurrencyUnit =
+    currency === '₹' ? 'INR' : currency === '€' ? 'EUR' : currency === '£' ? 'GBP' : currency ? 'USD' : '';
+
   return {
     label: rawLabel.replace(/[\*_`]/g, '').trim(),
     value: valueStr,
-    unit: unit || (currency ? 'USD' : ''),
+    unit: unit || defaultCurrencyUnit,
     explanation,
     severity,
     numericVal: numParsed,
