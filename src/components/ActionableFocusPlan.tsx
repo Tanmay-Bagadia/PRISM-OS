@@ -24,6 +24,8 @@ function cleanPlanText(text: string): string {
   return text
     .replace(/\[HAS_METRIC\]/gi, 'key metrics')
     .replace(/\[[A-Za-z0-9_, -]+\]/g, '')
+    .replace(/\bnode_\d+\b/gi, 'local record')
+    .replace(/\b(?:Person|Organization|Company|Entity)_[A-Z0-9]+\b/g, 'local entity')
     .replace(/^(?:Step|Action)\s*\d+[:.\-–—]?\s*/i, '')
     .replace(/across\s*$/i, '')
     .replace(/[:.]+$/, '')

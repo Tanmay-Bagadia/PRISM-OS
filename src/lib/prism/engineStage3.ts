@@ -77,6 +77,87 @@ export function extractStructuredFieldComparisons(raw: string, scrubbed: string)
   return results;
 }
 
+type StructuredFieldComparison = {
+  field: string;
+  rawValue: string;
+  wireValue: string;
+  isRedacted: boolean;
+};
+
+function hydrateAbstractTokens(text: string, fields: StructuredFieldComparison[]): string {
+  let out = text.replace(/\bnode_(\d+)\b/gi, (_m, numStr: string) => {
+    const idx = Math.max(0, Number(numStr) - 1);
+    return fields[idx]?.field || 'local record';
+  });
+
+  const personField = fields.find((f) => /patient|client|customer|ceo|cfo|doctor|physician|name/i.test(f.field));
+  const orgField = fields.find((f) => /company|org|vendor|provider|hospital|employer|party/i.test(f.field));
+  if (personField) {
+    out = out.replace(/\bPerson_[A-Z0-9]+\b/g, personField.rawValue);
+  }
+  if (orgField) {
+    out = out.replace(/\b(?:Organization|Company)_[A-Z0-9]+\b/g, orgField.rawValue);
+  }
+  return out;
+}
+
+function parsePrimaryNumeric(raw: string): number | null {
+  const m = raw.match(/([0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?)/);
+  if (!m || !m[1]) return null;
+  const val = Number(m[1].replace(/,/g, ''));
+  return Number.isFinite(val) ? val : null;
+}
+
+function computeLocalAnalyticalInsights(fields: StructuredFieldComparison[]): string[] {
+  const insights: string[] = [];
+
+  // 1. Local Cash Runway check (Cash / Net Monthly Burn)
+  const cashField = fields.find((f) => /\bcash\b|\breserve\b/i.test(f.field) && !/burn/i.test(f.field));
+  const burnField = fields.find((f) => /\bnet\s*monthly\s*burn\b|\bmonthly\s*burn\b|\bburn\s*rate\b/i.test(f.field));
+  if (cashField && burnField) {
+    const cashVal = parsePrimaryNumeric(cashField.rawValue);
+    const burnVal = parsePrimaryNumeric(burnField.rawValue);
+    if (cashVal !== null && burnVal !== null && burnVal > 0) {
+      const runwayMonths = Math.round((cashVal / burnVal) * 10) / 10;
+      insights.push(
+        `Calculated local runway: **${runwayMonths} months** (${cashField.rawValue} / ${burnField.rawValue})`
+      );
+    }
+  }
+
+  // 2. Inline Reference Range / Target checks (e.g. "Ref: 30-80", "Target: < 100")
+  for (const f of fields) {
+    const obs = parsePrimaryNumeric(f.rawValue.split('(')[0] || f.rawValue);
+    if (obs === null) continue;
+    const rangeMatch = f.rawValue.match(/(?:ref|normal|range)[:\s]+(\d+(?:\.\d+)?)\s*[-–to]+\s*(\d+(?:\.\d+)?)/i);
+    if (rangeMatch && rangeMatch[1] && rangeMatch[2]) {
+      const low = Number(rangeMatch[1]);
+      const high = Number(rangeMatch[2]);
+      if (obs < low) {
+        insights.push(`**${f.field}** (${obs}) is **${Math.round((low - obs) * 10) / 10} below** lower reference (${low})`);
+      } else if (obs > high) {
+        insights.push(`**${f.field}** (${obs}) is **${Math.round((obs - high) * 10) / 10} above** upper reference (${high})`);
+      }
+      continue;
+    }
+    const upperMatch = f.rawValue.match(/(?:target|ref)[:\s]+(?:<=|<|under)\s*(\d+(?:\.\d+)?)/i);
+    if (upperMatch && upperMatch[1]) {
+      const limit = Number(upperMatch[1]);
+      if (obs > limit) {
+        insights.push(`**${f.field}** (${obs}) exceeds target ceiling (${limit})`);
+      }
+    }
+  }
+
+  // 3. Notice / Renewal deadline detection
+  const noticeField = fields.find((f) => /notice|renewal|deadline|expir/i.test(f.field));
+  if (noticeField) {
+    insights.push(`Key deadline flagged — **${noticeField.field}**: ${noticeField.rawValue}`);
+  }
+
+  return insights.slice(0, 4);
+}
+
 /**
  * Dynamically synthesizes the final Stage 3 Grounded Local Hydration Report
  * pairing blueprint reasoning with live local raw data.
@@ -109,8 +190,14 @@ export function synthesizeDynamicHydrationReport(
     (a, b) => scoreFieldRisk(b.field, b.rawValue) - scoreFieldRisk(a.field, a.rawValue)
   );
 
+  const localInsights = computeLocalAnalyticalInsights(fields);
+
   const stepExecutionDetails = blueprint.steps.map((step, idx) => {
-    const stepTokens = `${step.action} ${step.output} ${step.inputs.join(' ')}`
+    const hydratedAction = hydrateAbstractTokens(step.action, fields);
+    const hydratedOutput = hydrateAbstractTokens(step.output, fields);
+    const hydratedInputs = step.inputs.map((inp) => hydrateAbstractTokens(inp, fields));
+
+    const stepTokens = `${hydratedAction} ${hydratedOutput} ${hydratedInputs.join(' ')}`
       .toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((t) => t.length >= 3);
@@ -128,9 +215,9 @@ export function synthesizeDynamicHydrationReport(
       .map((f) => `\`${f.field}: ${f.rawValue}\``)
       .join(', ');
 
-    return `### Step ${idx + 1}: ${step.action}
-- **Target Output:** ${step.output}
-- **Evaluated Local Vault Inputs:** [${step.inputs.join(', ')}]
+    return `### Step ${idx + 1}: ${hydratedAction}
+- **Target Output:** ${hydratedOutput}
+- **Evaluated Local Vault Inputs:** [${hydratedInputs.join(', ')}]
 - **Grounded Metrics Observed:** ${relevantLocalFields || 'Local context parsed without cloud exposure'}`;
   }).join('\n\n');
 
@@ -143,9 +230,12 @@ export function synthesizeDynamicHydrationReport(
           .map((f) => `**${f.field}** (${f.rawValue})`)
           .join(', ');
 
+  const insightsBulletBlock =
+    localInsights.length > 0 ? `\n\n${localInsights.map((i) => `- ${i}`).join('\n')}` : '';
+
   const executiveSummaryText =
     fields.length > 0
-      ? `Evaluated **${fields.length} local metrics/records** on-device for *"${blueprint.goal}"*. Primary focus areas identified from your local vault: ${summaryHighlights}. All sensitive values were hydrated strictly on-device with zero raw PII transmitted to Cloud AI.`
+      ? `Evaluated **${fields.length} local metrics/records** on-device for *"${blueprint.goal}"*. Primary focus areas identified from your local vault: ${summaryHighlights}. All sensitive values were hydrated strictly on-device with zero raw PII transmitted to Cloud AI.${insightsBulletBlock}`
       : `Executed **${blueprint.steps.length} reasoning steps** on-device for *"${blueprint.goal}"* with zero raw PII exposure.`;
 
   return `
@@ -276,7 +366,42 @@ ${wrapLocalData(boundedRawContent)}
       stage3InferenceSource = (result.response.inferenceSource as InferenceSource) || 'ON_DEVICE';
       hydratedReport = result.response.text();
     } catch {
-      stage3Fallback = true;
+      // Direct window.LanguageModel fallback when Firebase hybrid adapter fails
+      if (typeof window !== 'undefined') {
+        try {
+          const win = window as unknown as {
+            LanguageModel?: {
+              availability?: () => Promise<string>;
+              create?: (opts?: {
+                expectedOutputs?: Array<{ type: string; languages: string[] }>;
+              }) => Promise<{ prompt: (p: string) => Promise<string>; destroy?: () => void }>;
+            };
+          };
+          const lm = win.LanguageModel;
+          const avail = lm?.availability ? await lm.availability() : 'unavailable';
+          if (lm?.create && (avail === 'available' || avail === 'readily')) {
+            const session = await lm.create({
+              expectedOutputs: [{ type: 'text', languages: ['en'] }],
+            });
+            const directOut = await session.prompt(
+              `Summarize this local data for "${prompt}" in clean Markdown with exact local figures:\n${rawContent.slice(0, 4500)}`
+            );
+            session.destroy?.();
+            if (directOut?.trim()) {
+              hydratedReport = directOut;
+              stage3InferenceSource = 'ON_DEVICE';
+            } else {
+              stage3Fallback = true;
+            }
+          } else {
+            stage3Fallback = true;
+          }
+        } catch {
+          stage3Fallback = true;
+        }
+      } else {
+        stage3Fallback = true;
+      }
     }
   } else {
     stage3Fallback = true;
