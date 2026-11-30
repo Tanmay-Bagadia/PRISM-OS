@@ -98,6 +98,35 @@ npx firebase-tools deploy --only hosting --project <firebase-project-id>
 
 ---
 
+## Mobile App (`mobile/` — React Native / Expo)
+
+PRISM-OS also ships a native Android and iOS app in [`mobile/`](mobile/README_MOBILE.md) (`com.prism.os`) with full 3-stage Zero-PII architecture parity with the Web PWA:
+
+- **Stage 1 (On-Device Scrubbing):** Local document parsing and deterministic PII/figure scrubbing into `prism-topology-v1` before any network call.
+- **Stage 2 (Hybrid Cloud & Offline Cache):** Native Firebase integration via `@react-native-firebase/ai`, `@react-native-firebase/app-check`, `@react-native-firebase/firestore`, `@react-native-firebase/auth`, and `@react-native-firebase/remote-config`.
+- **Stage 3 (On-Device Hydration & Vault):** Re-attaches local entities on-device and persists encrypted snapshots in `expo-sqlite` using keys stored in `expo-secure-store`.
+
+### Mobile Setup
+
+1. Place your Firebase native config files for package ID `com.prism.os` in `mobile/`:
+   - `mobile/google-services.json` (Android)
+   - `mobile/GoogleService-Info.plist` (iOS)
+2. Install dependencies, configure `EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in `mobile/.env`, and run a native dev build:
+
+```bash
+cd mobile
+npm install
+cp .env.example .env
+# Set EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN in mobile/.env
+npx expo prebuild --clean
+npx expo run:android
+npx expo run:ios
+```
+
+See [`mobile/README_MOBILE.md`](mobile/README_MOBILE.md) for full prerequisites and environment details.
+
+---
+
 ## Security & Privacy Model
 
 - **Outbound Boundary:** Raw files and PII remain in browser memory and `IndexedDB`; Stage 2 receives only sanitized schemas (`prism-topology-v1`, `prism-diff-v1`, `prism-benchmark-v1`).

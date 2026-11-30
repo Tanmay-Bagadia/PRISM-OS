@@ -274,6 +274,7 @@ export async function generateCloudText(opts: {
   responseMimeType?: string;
   responseSchema?: unknown;
 }): Promise<{ text: string; inferenceSource: string }> {
+  await setupAppCheck();
   const ai = getFirebaseAI();
   const generationConfig: Record<string, unknown> = {};
 
