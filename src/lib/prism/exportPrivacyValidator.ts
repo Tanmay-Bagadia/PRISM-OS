@@ -220,7 +220,12 @@ function checkRawPassageLeaks(
   const rawLines = rawContent
     .split('\n')
     .map((line) => normalizeForPassageCheck(line))
-    .filter((line) => line.length >= 20 && !/^[\s\-=_*#]+$/.test(line));
+    .filter((line) => {
+      if (line.length < 20 || /^[\s\-=_*#]+$/.test(line)) return false;
+      const wordCount = line.split(/\s+/).filter(Boolean).length;
+      const hasDigits = /\d/.test(line);
+      return hasDigits || (line.length >= 45 && wordCount >= 6);
+    });
 
   let leakedLineCount = 0;
   for (const line of rawLines) {

@@ -168,6 +168,8 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
         className="pt-3 border-t border-[#E6E5E0] flex flex-col sm:flex-row gap-2"
       >
         <input
+          id="prism-ask-followup-input"
+          name="askQuestion"
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}

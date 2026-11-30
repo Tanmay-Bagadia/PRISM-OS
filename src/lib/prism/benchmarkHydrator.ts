@@ -349,12 +349,33 @@ export function hydrateBenchmarkFindings(
 
     const sourceCitation = evaluation.sourceCitation || matchedMetric?.sourceCitation || '';
 
+    let percentileOrStanding = evaluation.standing;
+    if (matchedMetric !== undefined && Number.isFinite(matchedMetric.targetValue)) {
+      const target = matchedMetric.targetValue;
+      const localGapRatio =
+        target !== 0
+          ? (localRatio.value - target) / Math.abs(target)
+          : localRatio.value === 0
+            ? 0
+            : localRatio.value > 0
+              ? 1
+              : -1;
+      const diff = localRatio.value - target;
+      const standingLower = evaluation.standing.toLowerCase();
+      const contradicts =
+        (diff > 1e-9 && /below|deficit|underperform|lagging|breach|bottom/.test(standingLower)) ||
+        (diff < -1e-9 && /above|exceed|outperform|ahead|top quartile/.test(standingLower));
+      if (!percentileOrStanding.trim() || contradicts) {
+        percentileOrStanding = deriveStanding(localRatio.value, matchedMetric, localGapRatio);
+      }
+    }
+
     findings.push({
       ratioKey: localRatio.ratioKey,
       label: localRatio.label,
       observedDisplay,
       benchmarkDisplay,
-      percentileOrStanding: evaluation.standing,
+      percentileOrStanding,
       localImpactSummary,
       sourceCitation,
       sourceType,

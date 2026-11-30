@@ -365,27 +365,25 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
                   Stage 1 Abstract Topology {proof && topology ? `(${proof.topologyBytes} B)` : ''}
                 </span>
               </span>
-              <div className="flex items-center gap-1">
-                {topology && (
+              <ChevronDown className="w-4 h-4 text-[#6B7280] group-open:rotate-180 transition-transform" />
+            </summary>
+            {topology ? (
+              <div className="mt-3 space-y-2">
+                <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void handleCopy('topology');
-                    }}
-                    className="p-1 rounded text-[#6B7280] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors mr-1"
+                    onClick={() => void handleCopy('topology')}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-[#6B7280] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors"
                     title="Copy Abstract Topology JSON"
                   >
                     {copiedTopo ? <Check className="w-3.5 h-3.5 text-[#15803D]" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedTopo ? 'Copied' : 'Copy JSON'}</span>
                   </button>
-                )}
-                <ChevronDown className="w-4 h-4 text-[#6B7280] group-open:rotate-180 transition-transform" />
+                </div>
+                <pre className="p-3 bg-[#18181B] text-[#A7F3D0] rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
+                  {topoJson}
+                </pre>
               </div>
-            </summary>
-            {topology ? (
-              <pre className="mt-3 p-3 bg-[#18181B] text-[#A7F3D0] rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
-                {topoJson}
-              </pre>
             ) : (
               <p className="mt-3 text-xs text-[#6B7280] italic">
                 Stage 1 executes on-device when you run an analysis.
@@ -400,27 +398,25 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
                 <Code className="w-4 h-4 text-[#1D4ED8]" />
                 <span>Stage 2 Reasoning Blueprint</span>
               </span>
-              <div className="flex items-center gap-1">
-                {blueprint && (
+              <ChevronDown className="w-4 h-4 text-[#6B7280] group-open:rotate-180 transition-transform" />
+            </summary>
+            {blueprint ? (
+              <div className="mt-3 space-y-2">
+                <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void handleCopy('blueprint');
-                    }}
-                    className="p-1 rounded text-[#6B7280] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors mr-1"
+                    onClick={() => void handleCopy('blueprint')}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-[#6B7280] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors"
                     title="Copy Blueprint JSON"
                   >
                     {copiedBp ? <Check className="w-3.5 h-3.5 text-[#15803D]" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedBp ? 'Copied' : 'Copy JSON'}</span>
                   </button>
-                )}
-                <ChevronDown className="w-4 h-4 text-[#6B7280] group-open:rotate-180 transition-transform" />
+                </div>
+                <pre className="p-3 bg-[#18181B] text-[#A7F3D0] rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
+                  {bpJson}
+                </pre>
               </div>
-            </summary>
-            {blueprint ? (
-              <pre className="mt-3 p-3 bg-[#18181B] text-[#A7F3D0] rounded-lg text-[11px] font-mono leading-relaxed overflow-x-auto max-h-56">
-                {bpJson}
-              </pre>
             ) : (
               <p className="mt-3 text-xs text-[#6B7280] italic">
                 Stage 2 synthesizes abstract logic over the sanitized topology.

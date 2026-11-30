@@ -135,7 +135,12 @@ const ID_RULES: ReadonlyArray<{ pattern: RegExp; placeholder: string }> = [
 
 const FINANCIAL_RULES: ReadonlyArray<{ pattern: RegExp; placeholder: string }> = [
   {
-    pattern: /[+-]?[$€£¥]\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?|[+-]?[$€£¥]\s?\d+(?:\.\d{2})?/g,
+    pattern: /[+-]?[$€£¥₹]\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?|[+-]?[$€£¥₹]\s?\d+(?:\.\d{2})?/g,
+    placeholder: '[REDACTED_AMOUNT]',
+  },
+  {
+    pattern:
+      /\b(?:INR|Rs\.?|USD|EUR|GBP|CAD|AUD|CHF|SGD|AED)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:crore|cr|lakh|lakhs|k|m|b))?\b/gi,
     placeholder: '[REDACTED_AMOUNT]',
   },
   {
@@ -346,7 +351,10 @@ interface ChromeLanguageModelSession {
 
 interface ChromeLanguageModelAPI {
   availability?: () => Promise<string>;
-  create?: (opts?: { systemPrompt?: string }) => Promise<ChromeLanguageModelSession>;
+  create?: (opts?: {
+    systemPrompt?: string;
+    expectedOutputs?: Array<{ type: string; languages: string[] }>;
+  }) => Promise<ChromeLanguageModelSession>;
 }
 
 /**
@@ -400,6 +408,7 @@ export async function generateLocalActionLetter(params: {
           const session = await lm.create({
             systemPrompt:
               'You are a privacy-preserving local assistant. Draft formal, polite, and firm letters using ONLY the masked placeholders (such as [PERSON_A], [ORGANIZATION_A], [REDACTED_ACCOUNT], [REDACTED_AMOUNT]) provided. Never invent or output raw PII.',
+            expectedOutputs: [{ type: 'text', languages: ['en'] }],
           });
           const nanoPrompt = `${option.directive}
 Subject Focus: ${option.subjectPrefix}

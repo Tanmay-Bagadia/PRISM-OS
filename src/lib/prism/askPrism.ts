@@ -26,6 +26,22 @@ export interface AskPrismOptions {
   device: DeviceContext;
   thresholds: RemoteThresholds;
   history?: AskPrismMessage[];
+  redactionMap?: Record<string, string>;
+}
+
+function hydrateAskResponse(text: string, redactionMap?: Record<string, string>): string {
+  if (!text || !redactionMap) return text;
+  const entries = Object.entries(redactionMap)
+    .filter(([raw, token]) => raw.trim().length > 0 && token.trim().length > 0)
+    .sort(([, a], [, b]) => b.length - a.length);
+
+  let hydrated = text;
+  for (const [rawValue, abstractToken] of entries) {
+    const escaped = abstractToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`\\b${escaped}\\b`, 'g');
+    hydrated = hydrated.replace(re, rawValue);
+  }
+  return hydrated;
 }
 
 const STOP_WORDS = new Set([
@@ -350,7 +366,7 @@ export async function askPrismFollowUp(
               ? new TextEncoder().encode(cloudPrompt).length
               : 0;
           return createMessage(
-            text,
+            hydrateAskResponse(text, options.redactionMap),
             inferenceSource,
             bytesSentToCloud,
             groundedCitations

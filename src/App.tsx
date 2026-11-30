@@ -19,22 +19,38 @@ import {
 import { collection, getDocs } from 'firebase/firestore';
 import { TelemetryBar } from './components/TelemetryBar';
 import { RelayWorkspace } from './components/RelayWorkspace';
-import { PrivacyReceiptDrawer } from './components/PrivacyReceiptDrawer';
-import { PrivacyLeakageSimulatorModal } from './components/PrivacyLeakageSimulatorModal';
-import { SafeExportModal, deriveFallbackRedactionMap } from './components/SafeExportModal';
+import { deriveFallbackRedactionMap } from './components/SafeExportModal';
 import { askPrismFollowUp } from './lib/prism/askPrism';
 import type { AskPrismMessage } from './types/askPrism';
-import { HistoryTimelineDrawer } from './components/HistoryTimelineDrawer';
-import { InteractiveTutorialOverlay } from './components/InteractiveTutorialOverlay';
 import { ExecutionToast, deriveExecutionMode } from './components/ExecutionStatusBanner';
 import {
   hasCompletedTutorial,
   markTutorialCompleted,
 } from './lib/prism/tutorialSteps';
-import {
-  MobileBlueprintDrawer,
-  type CachedBlueprintRecord,
-} from './components/MobileBlueprintDrawer';
+import type { CachedBlueprintRecord } from './components/MobileBlueprintDrawer';
+
+const PrivacyReceiptDrawer = React.lazy(() =>
+  import('./components/PrivacyReceiptDrawer').then((m) => ({ default: m.PrivacyReceiptDrawer }))
+);
+const PrivacyLeakageSimulatorModal = React.lazy(() =>
+  import('./components/PrivacyLeakageSimulatorModal').then((m) => ({
+    default: m.PrivacyLeakageSimulatorModal,
+  }))
+);
+const SafeExportModal = React.lazy(() =>
+  import('./components/SafeExportModal').then((m) => ({ default: m.SafeExportModal }))
+);
+const HistoryTimelineDrawer = React.lazy(() =>
+  import('./components/HistoryTimelineDrawer').then((m) => ({ default: m.HistoryTimelineDrawer }))
+);
+const InteractiveTutorialOverlay = React.lazy(() =>
+  import('./components/InteractiveTutorialOverlay').then((m) => ({
+    default: m.InteractiveTutorialOverlay,
+  }))
+);
+const MobileBlueprintDrawer = React.lazy(() =>
+  import('./components/MobileBlueprintDrawer').then((m) => ({ default: m.MobileBlueprintDrawer }))
+);
 import type { VaultSession, VaultFolder, MetricDelta, DiffTopology } from './types/longitudinal';
 import type { BenchmarkTopology, BenchmarkFinding } from './types/benchmark';
 import {
@@ -525,6 +541,7 @@ export const App: React.FC = () => {
         device,
         thresholds,
         history: [...askMessages, userMsg],
+        redactionMap: exportSnapshot?.redactionMap,
       });
       setAskMessages((prev) => [...prev, reply]);
     } finally {
@@ -750,8 +767,9 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Slide-Over "Privacy Receipt" Drawer */}
-      <PrivacyReceiptDrawer
+      <React.Suspense fallback={null}>
+        {/* Slide-Over "Privacy Receipt" Drawer */}
+        <PrivacyReceiptDrawer
         isOpen={isPrivacyReceiptOpen}
         onClose={() => setIsPrivacyReceiptOpen(false)}
         activeRunId={activeRunId || lastSavedSessionId}
@@ -854,6 +872,7 @@ export const App: React.FC = () => {
         }}
         onLoadDemoSample={handleLoadDemoSample}
       />
+      </React.Suspense>
     </div>
   );
 };

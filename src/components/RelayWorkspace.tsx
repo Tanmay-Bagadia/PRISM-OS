@@ -393,6 +393,8 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
 
             {/* Hidden native file input */}
             <input
+              id="prism-workspace-file-input"
+              name="workspaceFiles"
               type="file"
               ref={fileInputRef}
               onChange={handleNativeFileInput}
@@ -489,6 +491,8 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
           <div className="pt-3 pb-1 border-b border-[#F0EFEA] animate-in fade-in duration-150">
             <div className="relative">
               <textarea
+                id="prism-pasted-notes"
+                name="pastedNotes"
                 value={pastedNotes}
                 onChange={(e) => setPastedNotes(e.target.value)}
                 placeholder="Paste confidential notes, raw logs, medical values, contracts, or financial numbers here..."
@@ -557,6 +561,8 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
               </button>
 
               <input
+                id="prism-workspace-goal-input"
+                name="workspaceGoal"
                 type="text"
                 value={prompt}
                 onChange={(e) => onChangePrompt(e.target.value)}
