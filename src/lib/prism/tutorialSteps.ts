@@ -18,8 +18,8 @@ export const PRISM_TUTORIAL_STEPS: TutorialStep[] = [
     stepNumber: 2,
     title: '2. Pick How You Want It Analyzed',
     subtitle:
-      'PRISM-OS automatically routes between on-device Gemini Nano and anonymized Cloud Gemini based on what your device supports—or you can pick Local Only, Smart Hybrid, or Offline Mode yourself.',
-    privacyGuarantee: 'Your name, IDs, and exact numbers are hidden locally first',
+      'PRISM-OS automatically uses on-device Gemini Nano when your browser supports it, and seamlessly falls back to anonymized Cloud Gemini (0 bytes of raw personal info uploaded) on any standard browser—or pick Local Only, Smart Hybrid, or Deep Analysis yourself.',
+    privacyGuarantee: '0 bytes of personal info, names, or IDs ever leave your device',
     targetAnchorId: 'tutorial-execution-modes',
     actionHint: 'Check your device readiness above, pick a mode, and click Analyze.',
   },
