@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "PRISM-OS",
+    "slug": "prism-os",
+    "version": "1.0.0",
+    "scheme": "prism-os",
+    "orientation": "portrait",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "com.prism.os",
+      "googleServicesFile": "./GoogleService-Info.plist"
+    },
+    "android": {
+      "package": "com.prism.os",
+      "googleServicesFile": "./google-services.json"
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/app-check",
+      "expo-sqlite",
+      "expo-secure-store"
+    ]
+  }
+}
