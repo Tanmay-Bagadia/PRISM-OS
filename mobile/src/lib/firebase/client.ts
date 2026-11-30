@@ -1,16 +1,12 @@
 import { getApp, getApps, type ReactNativeFirebase } from '@react-native-firebase/app';
-import {
-  initializeAppCheck,
-  ReactNativeFirebaseAppCheckProvider,
-} from '@react-native-firebase/app-check';
+import appCheck, { initializeAppCheck } from '@react-native-firebase/app-check';
 import {
   getAI,
   GoogleAIBackend,
   getGenerativeModel,
-  ThinkingLevel,
   type AI,
 } from '@react-native-firebase/ai';
-import { getAuth, signInAnonymously, type Auth } from '@react-native-firebase/auth';
+import { getAuth, signInAnonymously } from '@react-native-firebase/auth';
 import {
   getFirestore,
   initializeFirestore,
@@ -23,14 +19,12 @@ import {
   query,
   orderBy,
   limit,
-  type Firestore,
-  type DocumentSnapshot,
+  type FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
 import {
   getRemoteConfig,
   fetchAndActivate,
   getValue,
-  type RemoteConfig,
 } from '@react-native-firebase/remote-config';
 import type { ReasoningBlueprint, RemoteThresholds } from '../../types/prism';
 
@@ -41,6 +35,10 @@ const DEFAULT_THRESHOLDS: RemoteThresholds = {
   vaultForceLocal: true,
   frontierForceCloud: true,
 };
+
+type Auth = ReturnType<typeof getAuth>;
+type Firestore = ReturnType<typeof getFirestore>;
+type RemoteConfig = ReturnType<typeof getRemoteConfig>;
 
 let appInstance: ReactNativeFirebase.FirebaseApp | null = null;
 let aiInstance: AI | null = null;
@@ -85,7 +83,7 @@ export function setupAppCheck(): Promise<void> {
         process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN?.trim() ||
         undefined;
 
-      const rnfbProvider = new ReactNativeFirebaseAppCheckProvider();
+      const rnfbProvider = appCheck().newReactNativeFirebaseAppCheckProvider();
       rnfbProvider.configure({
         android: {
           provider: dev ? 'debug' : 'playIntegrity',
@@ -140,11 +138,8 @@ export function getFirebaseAuth(): Auth {
 export function getFirebaseFirestore(): Firestore {
   if (!firestoreInstance) {
     const app = getFirebaseApp();
-    try {
-      firestoreInstance = initializeFirestore(app, { persistence: true });
-    } catch {
-      firestoreInstance = getFirestore(app);
-    }
+    firestoreInstance = getFirestore(app);
+    void initializeFirestore(app, { persistence: true }).catch(() => {});
   }
   return firestoreInstance;
 }
@@ -166,7 +161,7 @@ export function getFirebaseRemoteConfig(): RemoteConfig {
       };
       rc.settings = {
         minimumFetchIntervalMillis: 3600000,
-        fetchTimeoutMillis: 60000,
+        fetchTimeMillis: 60000,
       };
     }
     remoteConfigInstance = rc;
@@ -286,7 +281,7 @@ export async function generateCloudText(opts: {
   }
   if (opts.thinkingLevel) {
     generationConfig.thinkingConfig = {
-      thinkingLevel: opts.thinkingLevel === 'HIGH' ? ThinkingLevel.HIGH : ThinkingLevel.LOW,
+      thinkingBudget: opts.thinkingLevel === 'HIGH' ? 8192 : 1024,
     };
   }
 
@@ -324,7 +319,7 @@ function isValidBlueprintDoc(data: unknown): data is ReasoningBlueprint {
   );
 }
 
-function docExists(snap: DocumentSnapshot | null): boolean {
+function docExists(snap: { exists: boolean | (() => boolean) } | null): boolean {
   if (!snap) return false;
   const existsProp = (snap as unknown as { exists: boolean | (() => boolean) }).exists;
   return typeof existsProp === 'function' ? existsProp.call(snap) : Boolean(existsProp);
@@ -410,7 +405,7 @@ export async function fetchRecentBlueprintDocs(): Promise<
       cachedAt: number;
     }> = [];
 
-    snap.forEach((docSnap) => {
+    snap.forEach((docSnap: FirebaseFirestoreTypes.QueryDocumentSnapshot) => {
       const data = docSnap.data();
       if (isValidBlueprintDoc(data)) {
         const record = data as ReasoningBlueprint & { topologyHash?: string; cachedAt?: number };
