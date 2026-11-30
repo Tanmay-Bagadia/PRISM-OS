@@ -74,7 +74,7 @@ export function extractKeyIndicators(
     if (isIdField) continue;
 
     const numMatch = rawVal.match(
-      /([\$€£]?)\s*([0-9]+(?:[.,][0-9]+)?(?:\/[0-9]+)?)\s*(months?|mo|k|M|B|ng\/mL|mg\/dL|mEq\/L|bpm|mmHg|hrs|min|days|%|\/mo|\/yr|RSUs)?/i
+      /([\$€£]?)\s*([0-9]+(?:[.,][0-9]+)*(?:\/[0-9]+)?)\s*(months?|mo|k|M|B|ng\/mL|mg\/dL|mEq\/L|bpm|mmHg|hrs|min|days|%|\/mo|\/yr|RSUs)?/i
     );
     if (numMatch && numMatch[2]) {
       const numParsed = parseFloat(numMatch[2].replace(/,/g, ''));
@@ -132,7 +132,7 @@ export function extractKeyIndicators(
     if (isIdField) continue;
 
     const numMatch = rawVal.match(
-      /([\$€£]?)\s*([0-9]+(?:[.,][0-9]+)?(?:\/[0-9]+)?)\s*(months?|mo|k|M|B|ng\/mL|mg\/dL|mEq\/L|bpm|mmHg|hrs|min|days|%|\/mo|\/yr|RSUs)?/i
+      /([\$€£]?)\s*([0-9]+(?:[.,][0-9]+)*(?:\/[0-9]+)?)\s*(months?|mo|k|M|B|ng\/mL|mg\/dL|mEq\/L|bpm|mmHg|hrs|min|days|%|\/mo|\/yr|RSUs)?/i
     );
     if (numMatch && numMatch[2]) {
       const numParsed = parseFloat(numMatch[2].replace(/,/g, ''));

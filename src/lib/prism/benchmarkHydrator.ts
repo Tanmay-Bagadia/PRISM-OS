@@ -83,10 +83,13 @@ function findMatchingReferenceMetric(
     }
   }
 
-  // 4. Positional fallback
+  // 4. Positional fallback (only when units are compatible or unspecified)
   const positional = referenceMetrics[fallbackIndex];
   if (positional && isAvailable(fallbackIndex)) {
-    return { metric: positional, index: fallbackIndex };
+    const posUnit = positional.unit.trim().toLowerCase();
+    if (!normUnit || !posUnit || normUnit === posUnit) {
+      return { metric: positional, index: fallbackIndex };
+    }
   }
 
   return undefined;

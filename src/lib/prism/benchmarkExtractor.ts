@@ -309,8 +309,16 @@ interface ParsedBenchmarkNumbers {
   unit: string;
 }
 
+function stripLeadingComparator(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^(?:>=|<=|≥|≤|>|<|~|≈|min\.?|max\.?|at\s+least|at\s+most|under|over)\s+/i, '')
+    .replace(/^(?:>=|<=|≥|≤|>|<|~|≈)/, '')
+    .trim();
+}
+
 function parseSingleNumberWithUnit(raw: string): { value: number; unit: string } | null {
-  const trimmed = raw.trim();
+  const trimmed = stripLeadingComparator(raw);
   if (!trimmed || isDateOrIdentifier(trimmed)) return null;
 
   const match = trimmed.match(
@@ -376,9 +384,10 @@ function parseAnnotatedBenchmarkValue(raw: string): ParsedBenchmarkNumbers | nul
     }
   }
 
-  // Leading bare number before parenthetical or comma annotations: e.g. "25% (median: 20%, top quartile: 32%)"
+  // Leading bare number before parenthetical or comma annotations: e.g. "25% (median: 20%, top quartile: 32%)" or ">= 75%"
   if (targetValue === undefined) {
-    const leadingMatch = trimmed.match(
+    const leadingSource = stripLeadingComparator(trimmed);
+    const leadingMatch = leadingSource.match(
       /^(-?\d{1,3}(?:,\d{3})+|-?\d+)(?:\.(\d+))?\s*(%|x|X|[a-zA-Z][a-zA-Z0-9/%°µμ.-]*)?/
     );
     if (leadingMatch && leadingMatch[1]) {
@@ -613,7 +622,15 @@ export function parseUserReferenceData(
   const jsonResult = parseJsonReferenceData(referenceText, citation);
   if (jsonResult) return jsonResult;
 
-  const lines = referenceText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = referenceText
+    .split(/\r?\n/)
+    .flatMap((l) =>
+      l.includes('|') || l.includes('(')
+        ? [l]
+        : l.split(/,\s*(?=[A-Za-z][^,:\n]{1,40}\s*[:=])/)
+    )
+    .map((l) => l.trim())
+    .filter(Boolean);
   const extracted: Array<Omit<ReferenceMetric, 'metricKey' | 'sourceCitation'>> = [];
   const seen = new Set<string>();
 

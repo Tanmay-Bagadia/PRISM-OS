@@ -69,7 +69,26 @@ const ORG_LABEL_RE =
   /\b(Company|Organization|Org|Disclosing Party|Receiving Party|Employer|Provider|Hospital|Clinic|Vendor|Institution)[ \t]*:[ \t]*([A-Z][A-Za-z0-9&.,'’-]+(?:[ \t]+[A-Z0-9][A-Za-z0-9&.,'’-]*){0,5})/g;
 
 const PERSON_LABEL_RE =
-  /\b(Patient(?:[ \t]+Name)?|Client|Customer|Employee(?:[ \t]+Name)?|Doctor|Physician|Attending(?:[ \t]+Physician)?|Signatory|Subject|Target|CFO|CEO|CTO|Name|Filed[ \t]+By|Inventor)[ \t]*:[ \t]*([A-Z][a-zA-Z.'-]+(?:[ \t]+[A-Z][a-zA-Z.'-]+){0,3})/g;
+  /\b(Patient(?:[ \t]+Name)?|Client|Customer|Employee(?:[ \t]+Name)?|Doctor|Physician|Attending(?:[ \t]+Physician)?|Signatory|Subject|CFO|CEO|CTO|Name|Filed[ \t]+By|Inventor)[ \t]*:[ \t]*([A-Z][a-zA-Z.'-]+(?:[ \t]+[A-Z][a-zA-Z.'-]+){0,3})/g;
+
+const NON_PERSON_SINGLE_WORDS = new Set([
+  'reduce',
+  'optimize',
+  'increase',
+  'maintain',
+  'improve',
+  'monitor',
+  'review',
+  'target',
+  'none',
+  'pending',
+  'active',
+  'normal',
+  'critical',
+  'warning',
+  'optimal',
+  'unknown',
+]);
 
 const ORG_SUFFIX_RE =
   /\b[A-Z][A-Za-z0-9&.'-]*(?:[ \t]+[A-Z][A-Za-z0-9&.'-]*){0,4}[ \t]+(?:Pvt\.?[ \t]*Ltd\.?|Inc\.?|LLC|Ltd\.?|Corp\.?|Corporation|LLP|LP|Therapeutics|Technologies|Robotics|Hospital|Clinic|Labs)\b/g;
@@ -292,6 +311,9 @@ export function buildRedactedDocument(
     text = text.replace(new RegExp(PERSON_LABEL_RE.source, 'g'), (_m, label: string, value: string) => {
       const cleanVal = value.trim();
       if (cleanVal.startsWith('[')) return `${label}: ${cleanVal}`;
+      if (!cleanVal.includes(' ') && NON_PERSON_SINGLE_WORDS.has(cleanVal.toLowerCase())) {
+        return `${label}: ${cleanVal}`;
+      }
       counts.names += 1;
       return `${label}: ${getPersonTag(cleanVal)}`;
     });

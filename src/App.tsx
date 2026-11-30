@@ -144,6 +144,8 @@ export const App: React.FC = () => {
     toastTimerRef.current = setTimeout(() => setToastState(null), opts?.durationMs ?? 3500);
   };
 
+  const activeFileNames = React.useMemo(() => files.map((f) => f.name), [files]);
+
   // ─── Lifecycle: Firebase Init & Nano Monitoring ───────────────────────
   React.useEffect(() => {
     // 1. Initialize Firebase services & fetch Remote Config thresholds
@@ -756,7 +758,7 @@ export const App: React.FC = () => {
         topology={topology}
         blueprint={blueprint}
         telemetry={telemetry}
-        activeFileNames={files.map((f) => f.name)}
+        activeFileNames={activeFileNames}
         rawContentBytes={
           exportSnapshot?.rawContent
             ? new TextEncoder().encode(exportSnapshot.rawContent).length
