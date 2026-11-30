@@ -1,52 +1,54 @@
-# PRISM-OS Mobile (Expo / React Native)
+# PRISM-OS Mobile (Expo Dev Build + Native Firebase)
 
-Bare-compatible Expo TypeScript client for PRISM-OS using native Firebase (`@react-native-firebase/*`), `expo-sqlite`, and `expo-secure-store`.
+PRISM-OS Mobile runs the 3-stage Zero-PII Hybrid AI pipeline natively on Android and iOS using `@react-native-firebase/ai`, App Check, Firestore offline persistence, `expo-sqlite`, and `expo-secure-store`.
 
-## Prerequisites
+---
 
-- Node.js 18+
-- Xcode (for iOS builds on macOS) and CocoaPods
-- Android Studio / Android SDK (for Android builds)
-- A Firebase project with Android (`com.prism.os`) and iOS (`com.prism.os`) apps registered
+## 1. Prerequisites
 
-## 1. Add Firebase Native Config Files
+- **Node.js 20+** and **npm**
+- **Android Studio** (Android SDK + Emulator or USB device) for Android builds
+- **Xcode + CocoaPods** (macOS) for iOS builds
+- Firebase native config files placed in `mobile/`:
+  - `mobile/google-services.json` (`package_name: com.prism.os`)
+  - `mobile/GoogleService-Info.plist` (`BUNDLE_ID: com.prism.os`)
 
-Download both config files from the Firebase Console and place them directly inside `mobile/`:
+---
 
-- **Android:** `mobile/google-services.json` (referenced by `expo.android.googleServicesFile` in `app.json`)
-- **iOS:** `mobile/GoogleService-Info.plist` (referenced by `expo.ios.googleServicesFile` in `app.json`)
-
-> Do not commit real credentials if your repository is public.
-
-## 2. Install Dependencies
+## 2. Install & Configure Environment
 
 ```bash
 cd mobile
 npm install
+cp .env.example .env
 ```
 
-## 3. Generate Native Projects (`prebuild`)
+Set your App Check debug tokens in `mobile/.env` for `__DEV__` builds:
 
-Because `@react-native-firebase/*` uses native modules, Expo Go is not supported. Generate the `ios/` and `android/` native directories:
-
-```bash
-npx expo prebuild
+```env
+EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN=
+EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN_ANDROID=
+EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN_IOS=
+EXPO_PUBLIC_GEMINI_CLOUD_MODEL=gemini-3.5-flash
 ```
 
-Re-run `npx expo prebuild --clean` whenever you change native plugins or Firebase config files in `app.json`.
+---
 
-## 4. Run on Device or Simulator
+## 3. Native Prebuild & Typecheck
 
 ```bash
-# Android
+npx tsc --noEmit
+npx expo prebuild --clean
+```
+
+---
+
+## 4. Run on Android & iOS
+
+```bash
+# Android (Dev Build)
 npx expo run:android
 
-# iOS
+# iOS (Dev Build)
 npx expo run:ios
-```
-
-## Typechecking
-
-```bash
-npm run typecheck
 ```

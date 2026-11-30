@@ -76,13 +76,24 @@ export function setupAppCheck(): Promise<void> {
     try {
       const app = getFirebaseApp();
       const dev = isDevMode();
+      const androidDebugToken =
+        process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN_ANDROID?.trim() ||
+        process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN?.trim() ||
+        undefined;
+      const iosDebugToken =
+        process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN_IOS?.trim() ||
+        process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN?.trim() ||
+        undefined;
+
       const rnfbProvider = new ReactNativeFirebaseAppCheckProvider();
       rnfbProvider.configure({
         android: {
           provider: dev ? 'debug' : 'playIntegrity',
+          ...(dev && androidDebugToken ? { debugToken: androidDebugToken } : {}),
         },
         apple: {
           provider: dev ? 'debug' : 'appAttestWithDeviceCheckFallback',
+          ...(dev && iosDebugToken ? { debugToken: iosDebugToken } : {}),
         },
       });
 

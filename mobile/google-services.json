@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "568310805356",
+    "project_id": "prism-os-b5e35",
+    "storage_bucket": "prism-os-b5e35.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:568310805356:android:38fe75f3afd0c99c03b949",
+        "android_client_info": {
+          "package_name": "com.prism.os"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXUT7vfs4epW2F-ZhFNajLkRvtKn30wWc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

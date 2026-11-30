@@ -4,6 +4,7 @@
     "slug": "prism-os",
     "version": "1.0.0",
     "scheme": "prism-os",
+    "newArchEnabled": true,
     "orientation": "portrait",
     "platforms": ["ios", "android"],
     "ios": {
