@@ -4,6 +4,7 @@ import type {
   SubjectRatio,
 } from '../../types/benchmark';
 import { scrubPII } from './scrubber';
+import { roundRatio } from './parsingUtils';
 
 const IGNORED_KEYS = new Set([
   'date',
@@ -75,10 +76,6 @@ function isDateOrIdentifier(raw: string): boolean {
     /^(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$/.test(trimmed) ||
     /^(?:\d{4}[-\s]?){3}\d{4}$/.test(trimmed)
   );
-}
-
-function roundRatio(num: number): number {
-  return Number(num.toPrecision(6));
 }
 
 function parseScaledNumber(rawToken: string): { value: number; isCurrency: boolean } | null {

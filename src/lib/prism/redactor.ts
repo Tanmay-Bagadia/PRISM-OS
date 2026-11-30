@@ -1,4 +1,5 @@
 import type { AbstractTopology } from '../../types/prism';
+import { escapeRegExp } from './parsingUtils';
 
 export interface MaskConfig {
   maskNames: boolean;
@@ -154,10 +155,6 @@ function indexToTag(index: number): string {
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   if (index < letters.length) return letters[index]!;
   return `${letters[index % letters.length]}${Math.floor(index / letters.length)}`;
-}
-
-function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function replaceRemainingEntities(

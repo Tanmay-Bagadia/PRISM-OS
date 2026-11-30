@@ -16,6 +16,7 @@ import type { AskPrismMessage } from '../../types/askPrism';
 import { getFirebaseAI } from '../firebase/client';
 import { computeRoute } from './router';
 import { scrubPII } from './scrubber';
+import { escapeRegExp } from './parsingUtils';
 
 export interface AskPrismOptions {
   question: string;
@@ -38,7 +39,7 @@ function hydrateAskResponse(text: string, redactionMap?: Record<string, string>)
 
   let hydrated = text;
   for (const [rawValue, abstractToken] of entries) {
-    const escaped = abstractToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escaped = escapeRegExp(abstractToken);
     const re = new RegExp(`\\b${escaped}\\b`, 'g');
     hydrated = hydrated.replace(re, rawValue);
   }

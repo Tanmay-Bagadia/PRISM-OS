@@ -4,6 +4,7 @@ import type {
   FormattedSharePayload,
 } from '../../types/export';
 import { containsPotentialPII } from './scrubber';
+import { escapeRegExp } from './parsingUtils';
 
 export interface ValidateExportOptions {
   payload: FormattedSharePayload;
@@ -51,10 +52,6 @@ function safeDecode(text: string): string {
       return seq;
     }
   });
-}
-
-function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function normalizeForPassageCheck(text: string): string {

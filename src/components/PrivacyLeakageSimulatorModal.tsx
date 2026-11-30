@@ -16,6 +16,7 @@ import {
   simulatePrivacyLeakage,
   type SyntheticCanaryProbeResult,
 } from '../lib/prism/leakageSimulator';
+import { ModalShell } from './ui/ModalShell';
 
 export interface PrivacyLeakageSimulatorModalProps {
   isOpen: boolean;
@@ -62,32 +63,12 @@ export const PrivacyLeakageSimulatorModal: React.FC<PrivacyLeakageSimulatorModal
 }) => {
   const [canaryResult, setCanaryResult] = React.useState<SyntheticCanaryProbeResult | null>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
-  const previousFocusRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
-    if (isOpen) {
-      previousFocusRef.current =
-        typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
-      const timer = setTimeout(() => closeBtnRef.current?.focus(), 0);
-      return () => clearTimeout(timer);
-    }
-    setCanaryResult(null);
-    if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
-      previousFocusRef.current = null;
+    if (!isOpen) {
+      setCanaryResult(null);
     }
   }, [isOpen]);
-
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   const report = React.useMemo(
     () =>
@@ -101,8 +82,6 @@ export const PrivacyLeakageSimulatorModal: React.FC<PrivacyLeakageSimulatorModal
     [topology, benchmarkTopology, diffTopology, rawContent, redactionMap]
   );
 
-  if (!isOpen) return null;
-
   const overallStyle = RISK_STYLE[report.overallRisk];
 
   const handleRunCanary = () => {
@@ -110,19 +89,12 @@ export const PrivacyLeakageSimulatorModal: React.FC<PrivacyLeakageSimulatorModal
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-[#18181B]/30 backdrop-blur-[2px] transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="leakage-simulator-title"
-        className="relative z-10 w-full max-w-2xl max-h-[88vh] bg-white rounded-2xl border border-[#E6E5E0] shadow-2xl flex flex-col overflow-hidden"
-      >
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="leakage-simulator-title"
+      initialFocusRef={closeBtnRef}
+    >
         {/* Header */}
         <div className="p-5 border-b border-[#F0EFEA] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -303,7 +275,6 @@ export const PrivacyLeakageSimulatorModal: React.FC<PrivacyLeakageSimulatorModal
             )}
           </section>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 };

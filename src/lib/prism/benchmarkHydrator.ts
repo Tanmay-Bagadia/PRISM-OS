@@ -5,10 +5,7 @@ import type {
   ReferenceMetric,
   SubjectRatio,
 } from '../../types/benchmark';
-
-function normalizeKey(value: string | undefined | null): string {
-  return (value ?? '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
-}
+import { normalizeMetricKey } from './parsingUtils';
 
 function formatNumber(value: number): string {
   if (!Number.isFinite(value)) {
@@ -45,8 +42,8 @@ function findMatchingReferenceMetric(
     return undefined;
   }
 
-  const normKey = normalizeKey(ratioKey);
-  const normLabel = normalizeKey(label);
+  const normKey = normalizeMetricKey(ratioKey);
+  const normLabel = normalizeMetricKey(label);
   const normUnit = unit.trim().toLowerCase();
 
   const isAvailable = (idx: number) => !usedIndices || !usedIndices.has(idx);
@@ -56,7 +53,7 @@ function findMatchingReferenceMetric(
     if (!isAvailable(i)) continue;
     const metric = referenceMetrics[i];
     if (!metric) continue;
-    if (normKey !== '' && normalizeKey(metric.metricKey) === normKey) {
+    if (normKey !== '' && normalizeMetricKey(metric.metricKey) === normKey) {
       return { metric, index: i };
     }
   }
@@ -66,7 +63,7 @@ function findMatchingReferenceMetric(
     if (!isAvailable(i)) continue;
     const metric = referenceMetrics[i];
     if (!metric) continue;
-    if (normLabel !== '' && normalizeKey(metric.label) === normLabel) {
+    if (normLabel !== '' && normalizeMetricKey(metric.label) === normLabel) {
       return { metric, index: i };
     }
   }
@@ -102,7 +99,7 @@ function findMatchingLocalRatio(
   topology: BenchmarkTopology,
   usedLocalIndices: Set<number>,
 ): { ratio: SubjectRatio; index: number } | undefined {
-  const normEvalKey = normalizeKey(evaluation.ratioKey);
+  const normEvalKey = normalizeMetricKey(evaluation.ratioKey);
 
   // 1. Exact ratioKey match
   for (let i = 0; i < localSubjectRatios.length; i++) {
@@ -121,15 +118,15 @@ function findMatchingLocalRatio(
     if (!ratio) continue;
     if (
       normEvalKey !== '' &&
-      (normalizeKey(ratio.ratioKey) === normEvalKey || normalizeKey(ratio.label) === normEvalKey)
+      (normalizeMetricKey(ratio.ratioKey) === normEvalKey || normalizeMetricKey(ratio.label) === normEvalKey)
     ) {
       return { ratio, index: i };
     }
   }
 
   // 3. Unit match via topology subjectRatios or referenceMetrics
-  const topoRatio = topology.subjectRatios.find((r) => normalizeKey(r.ratioKey) === normEvalKey);
-  const refMetric = topology.referenceMetrics.find((m) => normalizeKey(m.metricKey) === normEvalKey);
+  const topoRatio = topology.subjectRatios.find((r) => normalizeMetricKey(r.ratioKey) === normEvalKey);
+  const refMetric = topology.referenceMetrics.find((m) => normalizeMetricKey(m.metricKey) === normEvalKey);
   const expectedUnit = (topoRatio?.unit ?? refMetric?.unit ?? '').trim().toLowerCase();
 
   if (expectedUnit) {

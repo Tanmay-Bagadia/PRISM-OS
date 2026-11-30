@@ -38,6 +38,45 @@ interface ExtractedCandidate {
   targetRange?: string;
 }
 
+function buildCandidateFromRawValue(rawLabel: string, rawVal: string): ExtractedCandidate | null {
+  const numMatch = rawVal.match(
+    /([\$€£]?)\s*([0-9]+(?:[.,][0-9]+)*(?:\/[0-9]+)?)\s*(months?|mo|k|M|B|ng\/mL|mg\/dL|mEq\/L|bpm|mmHg|hrs|min|days|%|\/mo|\/yr|RSUs)?/i
+  );
+  if (!numMatch || !numMatch[2]) return null;
+
+  const numParsed = parseFloat(numMatch[2].replace(/,/g, ''));
+  if (Number.isNaN(numParsed)) return null;
+
+  const currency = numMatch[1] || '';
+  let unit = numMatch[3] || '';
+  const valueStr = `${currency}${numMatch[2]}`;
+  if (rawVal.includes('%') && !unit) unit = '%';
+
+  const explMatch = rawVal.match(/\(([^)]+)\)/);
+  const explanation = explMatch && explMatch[1] ? explMatch[1] : '';
+
+  const targetMatch = rawVal.match(/(?:target|ref)[:\s]+([^)]+)/i);
+  const targetRange = targetMatch && targetMatch[1] ? targetMatch[1].trim() : undefined;
+
+  const isCrit = /critical|severe|breach|hypokalemic|myocardial|injury|exhaustion|deficit/i.test(
+    rawVal + ' ' + rawLabel
+  );
+  const isWarn = /low|high|burn|warning|elevated|border|variance|caution|abnormal|overreach/i.test(
+    rawVal + ' ' + rawLabel
+  );
+  const severity: ExtractedCandidate['severity'] = isCrit ? 'critical' : isWarn ? 'warning' : 'optimal';
+
+  return {
+    label: rawLabel.replace(/[\*_`]/g, '').trim(),
+    value: valueStr,
+    unit: unit || (currency ? 'USD' : ''),
+    explanation,
+    severity,
+    numericVal: numParsed,
+    targetRange,
+  };
+}
+
 /**
  * Smart parser that extracts the top 3 real numeric metrics/findings
  * from result.hydratedReport and local raw content.
@@ -73,41 +112,9 @@ export function extractKeyIndicators(
     const isIdField = /ssn|account|routing|npi|mrn|phone|dob|date of birth/i.test(rawField);
     if (isIdField) continue;
 
-    const numMatch = rawVal.match(
-      /([\$€£]?)\s*([0-9]+(?:[.,][0-9]+)*(?:\/[0-9]+)?)\s*(months?|mo|k|M|B|ng\/mL|mg\/dL|mEq\/L|bpm|mmHg|hrs|min|days|%|\/mo|\/yr|RSUs)?/i
-    );
-    if (numMatch && numMatch[2]) {
-      const numParsed = parseFloat(numMatch[2].replace(/,/g, ''));
-      if (!isNaN(numParsed)) {
-        const currency = numMatch[1] || '';
-        let unit = numMatch[3] || '';
-        let valueStr = `${currency}${numMatch[2]}`;
-        if (rawVal.includes('%') && !unit) unit = '%';
-
-        const explMatch = rawVal.match(/\(([^)]+)\)/);
-        const explanation = explMatch && explMatch[1] ? explMatch[1] : '';
-
-        const targetMatch = rawVal.match(/(?:target|ref)[:\s]+([^)]+)/i);
-        const targetRange = targetMatch && targetMatch[1] ? targetMatch[1].trim() : undefined;
-
-        const isCrit = /critical|severe|breach|hypokalemic|myocardial|injury|exhaustion|deficit/i.test(
-          rawVal + ' ' + rawField
-        );
-        const isWarn = /low|high|burn|warning|elevated|border|variance|caution|abnormal|overreach/i.test(
-          rawVal + ' ' + rawField
-        );
-        const severity: ExtractedCandidate['severity'] = isCrit ? 'critical' : isWarn ? 'warning' : 'optimal';
-
-        candidates.push({
-          label: rawField.replace(/[\*_`]/g, '').trim(),
-          value: valueStr,
-          unit: unit || (currency ? 'USD' : ''),
-          explanation: explanation || '',
-          severity,
-          numericVal: numParsed,
-          targetRange,
-        });
-      }
+    const candidate = buildCandidateFromRawValue(rawField, rawVal);
+    if (candidate) {
+      candidates.push(candidate);
     }
   }
 
@@ -131,43 +138,9 @@ export function extractKeyIndicators(
     const isIdField = /ssn|account|routing|npi|mrn|phone|dob|date of birth/i.test(rawKey);
     if (isIdField) continue;
 
-    const numMatch = rawVal.match(
-      /([\$€£]?)\s*([0-9]+(?:[.,][0-9]+)*(?:\/[0-9]+)?)\s*(months?|mo|k|M|B|ng\/mL|mg\/dL|mEq\/L|bpm|mmHg|hrs|min|days|%|\/mo|\/yr|RSUs)?/i
-    );
-    if (numMatch && numMatch[2]) {
-      const numParsed = parseFloat(numMatch[2].replace(/,/g, ''));
-      if (!isNaN(numParsed)) {
-        const currency = numMatch[1] || '';
-        let unit = numMatch[3] || '';
-        let valueStr = `${currency}${numMatch[2]}`;
-        if (rawVal.includes('%') && !unit) unit = '%';
-
-        const explMatch = rawVal.match(/\(([^)]+)\)/);
-        const explanation = explMatch && explMatch[1] ? explMatch[1] : '';
-
-        const targetMatch = rawVal.match(/(?:target|ref)[:\s]+([^)]+)/i);
-        const targetRange = targetMatch && targetMatch[1] ? targetMatch[1].trim() : undefined;
-
-        const isCrit = /critical|severe|breach|hypokalemic|myocardial|injury|exhaustion|deficit/i.test(
-          rawVal + ' ' + rawKey
-        );
-        const isWarn = /low|high|burn|warning|elevated|border|variance|caution|abnormal|overreach/i.test(
-          rawVal + ' ' + rawKey
-        );
-        const severity: ExtractedCandidate['severity'] = isCrit ? 'critical' : isWarn ? 'warning' : 'optimal';
-
-        if (!candidates.some((c) => c.label.toLowerCase() === rawKey.toLowerCase())) {
-          candidates.push({
-            label: rawKey.replace(/[\*_`]/g, '').trim(),
-            value: valueStr,
-            unit: unit || (currency ? 'USD' : ''),
-            explanation: explanation || '',
-            severity,
-            numericVal: numParsed,
-            targetRange,
-          });
-        }
-      }
+    const candidate = buildCandidateFromRawValue(rawKey, rawVal);
+    if (candidate && !candidates.some((c) => c.label.toLowerCase() === rawKey.toLowerCase())) {
+      candidates.push(candidate);
     }
   }
 

@@ -2,6 +2,7 @@ import type { BenchmarkFinding } from '../../types/benchmark';
 import type { ExportPrivacyMode, FormattedSharePayload } from '../../types/export';
 import type { MetricDelta } from '../../types/longitudinal';
 import { buildRedactedDocument } from './redactor';
+import { escapeRegExp } from './parsingUtils';
 
 export interface BuildExportPayloadOptions {
   mode: ExportPrivacyMode;
@@ -55,10 +56,6 @@ const EXTRA_SENSITIVE_RULES: ReadonlyArray<{ pattern: RegExp; replacement: strin
     replacement: '[REDACTED_DATE]',
   },
 ];
-
-function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 function safeDecodeSequences(text: string): string {
   return text.replace(/(?:%[0-9A-Fa-f]{2})+/g, (seq) => {
