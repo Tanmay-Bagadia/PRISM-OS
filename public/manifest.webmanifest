@@ -1,17 +1,27 @@
 {
+  "id": "/",
   "name": "PRISM-OS — Private Hybrid AI Workspace",
   "short_name": "PRISM-OS",
   "description": "Privacy-preserving Hybrid AI workspace with zero-PII cloud reasoning, on-device Gemini Nano support, and local-first IndexedDB storage.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#F7F7F5",
   "theme_color": "#15803D",
+  "categories": ["productivity", "utilities", "security"],
   "icons": [
     {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

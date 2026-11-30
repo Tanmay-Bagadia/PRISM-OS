@@ -22,7 +22,7 @@ import {
   getFirebaseFirestore,
   getRemoteConfigThresholds,
 } from '../lib/firebase/client';
-import { deriveFallbackRedactionMap } from '../components/SafeExportModal';
+import { deriveFallbackRedactionMap } from '../lib/prism/redactor';
 import { askPrismFollowUp } from '../lib/prism/askPrism';
 import { deriveExecutionMode } from '../components/ExecutionStatusBanner';
 

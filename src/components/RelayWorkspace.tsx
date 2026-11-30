@@ -87,6 +87,107 @@ interface RelayWorkspaceProps {
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_WORKSPACE_BYTES = 25 * 1024 * 1024;
 
+interface SampleBrief {
+  id: string;
+  label: string;
+  fileName: string;
+  description: string;
+  category: ScenarioFile['category'];
+  defaultPrompt: string;
+  content: string;
+}
+
+const SAMPLE_BRIEFS: SampleBrief[] = [
+  {
+    id: 'sample_fin_inr',
+    label: 'Financial Burn & Margin Audit (₹ INR)',
+    fileName: 'Q3_Burn_Margin_Audit_INR.txt',
+    description: 'Sample brief • Local RAM only',
+    category: 'finance',
+    defaultPrompt:
+      'Audit monthly burn rate in INR, evaluate gross margin trend, and identify top cost levers to extend runway past 24 months.',
+    content: `CONFIDENTIAL INTERNAL FINANCE BRIEF — VELOCE FINTECH PVT. LTD.
+Prepared by: Aarav Mehta (CFO) | Contact: aarav.mehta@velocefintech.example | +91-98204-55190
+Corporate ID: CIN U72900MH2021PTC361420 | GSTIN: 27AABCV4821M1Z5 | HDFC Treasury Acct: 50200048192044
+Period: Q3 FY2026 (Jul–Sep 2026)
+
+1. Cash & Runway Summary:
+- Closing Cash & Equivalents: ₹4,85,00,000 (INR 4.85 Cr)
+- Monthly Gross Burn: ₹62,40,000 (up 11.4% QoQ)
+- Monthly Net Revenue: ₹38,10,000 (MRR ₹35,40,000 + onboarding ₹2,70,000)
+- Monthly Net Burn: ₹24,30,000
+- Implied Runway at Current Net Burn: 19.9 months
+
+2. Cost & Margin Breakdown:
+- Gross Margin: 58.4% (down from 63.1% in Q2 due to payment gateway & cloud egress spikes)
+- Engineering & Ops Payroll (18 FTEs): ₹36,80,000 / mo
+- Cloud & GPU Inference Spend (AWS Mumbai): ₹14,20,000 / mo (+29% QoQ)
+- GTM & Enterprise Sales: ₹7,90,000 / mo
+- Office Lease & Compliance Retainer: ₹3,50,000 / mo
+
+3. Key Risks Flagged:
+- Top 2 enterprise clients (ApexNBFC Ltd., Kaveri Capital) represent 44% of ARR; ApexNBFC renewal due Nov 30.
+- Unoptimized staging clusters account for ~₹3,40,000/mo in idle cloud spend.`,
+  },
+  {
+    id: 'sample_clinical_usd',
+    label: 'Clinical Lab & Bill Check ($)',
+    fileName: 'Patient_Lab_And_Bill_Summary.txt',
+    description: 'Sample brief • Local RAM only',
+    category: 'health',
+    defaultPrompt:
+      'Flag out-of-range lab biomarkers, check the itemized medical bill for duplicate or inflated charges, and summarize follow-up questions.',
+    content: `PATIENT CLINICAL LAB & ITEMIZED BILLING SUMMARY
+Patient Name: Elena Rostova | DOB: 1978-04-19 | MRN: MRN-884920-CA
+Phone: (415) 555-0194 | Insurance Policy: BCBS-PPO-9948210
+Facility: Pacific Crest Medical Center | Attending: Dr. Marcus Vance, MD (NPI: 1497820314)
+Date of Service: 2026-10-14
+
+1. Laboratory Panel Results:
+- HbA1c: 6.8% (Reference: <5.7% | Flag: HIGH — Prediabetic/Diabetic threshold)
+- Fasting Glucose: 118 mg/dL (Reference: 70–99 mg/dL | Flag: HIGH)
+- LDL Cholesterol: 148 mg/dL (Reference: <100 mg/dL | Flag: HIGH)
+- HDL Cholesterol: 52 mg/dL (Reference: >45 mg/dL | Normal)
+- Triglycerides: 164 mg/dL (Reference: <150 mg/dL | Flag: BORDERLINE HIGH)
+- eGFR: 74 mL/min/1.73m2 (Reference: >60 | Normal)
+- Vitamin D (25-OH): 21 ng/mL (Reference: 30–100 ng/mL | Flag: LOW)
+
+2. Itemized Billing Statement (Invoice #PCMC-2026-77412):
+- CPT 99214 Outpatient Specialist Consultation: $680.00
+- CPT 80053 Comprehensive Metabolic Panel: $420.00
+- CPT 80061 Lipid Panel: $310.00
+- Facility Outpatient Clinic Fee (Line 4): $295.00
+- Facility Outpatient Clinic Fee (Line 5 — Duplicate Timestamp 10:14 AM): $295.00
+- Total Billed: $2,000.00 | Plan Discount: -$960.00 | Insurance Paid: -$400.00
+- Patient Responsibility Balance Due: $640.00`,
+  },
+  {
+    id: 'sample_vendor_drift',
+    label: 'Vendor Contract Drift (SaaS Terms)',
+    fileName: 'SaaS_Renewal_Notice_2026.txt',
+    description: 'Sample brief • Local RAM only',
+    category: 'legal',
+    defaultPrompt:
+      'Detect pricing uplift and term drift against original SaaS terms, flag auto-renewal deadlines, and draft negotiation counter-points.',
+    content: `VENDOR RENEWAL & AMENDMENT NOTICE — CLOUDPULSE ANALYTICS CORP.
+Customer: Northstar Logistics Inc. | Account ID: ACCT-NSL-4419
+Primary Contact: Priya Nair (VP Procurement) | priya.nair@northstar-logistics.example
+Vendor Rep: Jordan Blake | j.blake@cloudpulse.example | Contract Ref: MSA-2024-882
+
+1. Renewal & Pricing Changes (Effective 2026-12-31):
+- Current Annual Subscription (2025–2026): $48,000 / year (12-month term)
+- Proposed Renewal Subscription (2026–2028): $61,440 / year (+28.0% uplift)
+- Original MSA Section 4.2 Cap: Annual renewal increases capped at 5% or CPI, whichever is lower.
+- Term Length Drift: Auto-renewal period extended from 12 months to 24 months without opt-out grace window.
+- Cancellation Notice Window: Must notify in writing 60 days prior (Deadline: 2026-11-01).
+
+2. New Fee & Liability Clauses:
+- Newly Added Data Egress Fee: $0.12 / GB for bulk warehouse exports (previously $0 / unlimited).
+- SLA Credit Reduction: Uptime guarantee lowered from 99.95% to 99.5% with credits capped at 5% of monthly fee.
+- Liability Cap: Remains capped at 1x trailing 12-month fees; broad vendor indemnification carve-out added for third-party subprocessors.`,
+  },
+];
+
 /**
  * Extracts plain text from user-uploaded files natively in browser memory.
  * Zero-dependency parser supporting .txt, .md, .csv, .json, .log, and .pdf streams.
@@ -176,6 +277,8 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
   const [isNotesBoxOpen, setIsNotesBoxOpen] = React.useState(false);
   const [pastedNotes, setPastedNotes] = React.useState('');
   const [uploadError, setUploadError] = React.useState<string | null>(null);
+  const [showPromptIdeas, setShowPromptIdeas] = React.useState(false);
+  const [showPrivacyDetails, setShowPrivacyDetails] = React.useState(false);
 
   React.useEffect(() => {
     setPastedNotes('');
@@ -183,6 +286,7 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
     setModalFile(null);
     setIsNotesBoxOpen(false);
     setUploadError(null);
+    setShowPromptIdeas(false);
   }, [sessionKey]);
 
   const activeFile = files.find((f) => f.id === activeFileId) || files[0];
@@ -294,6 +398,27 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
     onAddCustomFile(newFile);
     setPastedNotes('');
     setIsNotesBoxOpen(false);
+  };
+
+  // Load a 1-click sample brief into local RAM without network calls
+  const handleLoadSampleBrief = (sample: SampleBrief) => {
+    setUploadError(null);
+    const existing = files.find((f) => f.id === sample.id);
+    if (existing) {
+      onSelectFile(existing.id);
+    } else {
+      onAddCustomFile({
+        id: sample.id,
+        name: sample.fileName,
+        description: sample.description,
+        category: sample.category,
+        content: sample.content,
+      });
+      onSelectFile(sample.id);
+    }
+    if (!prompt.trim()) {
+      onChangePrompt(sample.defaultPrompt);
+    }
   };
 
   const crossDocAnalysis = React.useMemo(() => analyzeCrossDocument(files), [files]);
@@ -437,55 +562,61 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
           {/* Privacy Compute Posture Segmented Control */}
           <div
             data-tutorial-anchor="tutorial-execution-modes"
-            className="inline-flex items-center bg-[#EFEFEA] p-0.5 rounded-lg self-start sm:self-auto shrink-0"
+            className="flex flex-col items-start sm:items-end gap-1 shrink-0"
           >
-            <button
-              type="button"
-              onClick={() => onChangePosture('vault')}
-              className={`px-2.5 py-1 rounded-[6px] text-xs transition-all flex items-center gap-1 cursor-pointer ${
-                posture === 'vault'
-                  ? 'font-medium bg-white text-[#15803D] shadow-[0_1px_2px_rgba(0,0,0,0.04)] border border-[#E6E5E0]'
-                  : 'text-[#4B5563] hover:text-[#18181B]'
-              }`}
-              title="Stage 1 & 2 & 3 run entirely on-device (Zero network calls)"
-            >
-              {posture === 'vault' && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
-              )}
-              <span>Local Only</span>
-            </button>
+            <div className="inline-flex items-center bg-[#EFEFEA] p-0.5 rounded-lg">
+              <button
+                type="button"
+                onClick={() => onChangePosture('vault')}
+                className={`px-2.5 py-1 rounded-[6px] text-xs transition-all flex items-center gap-1 cursor-pointer ${
+                  posture === 'vault'
+                    ? 'font-medium bg-white text-[#15803D] shadow-[0_1px_2px_rgba(0,0,0,0.04)] border border-[#E6E5E0]'
+                    : 'text-[#4B5563] hover:text-[#18181B]'
+                }`}
+                title="Stage 1 & 2 & 3 run entirely on-device (Zero network calls)"
+              >
+                {posture === 'vault' && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
+                )}
+                <span>Local Only</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onChangePosture('balanced')}
-              className={`px-2.5 py-1 rounded-[6px] text-xs transition-all flex items-center gap-1 cursor-pointer ${
-                posture === 'balanced'
-                  ? 'font-medium bg-white text-[#15803D] shadow-[0_1px_2px_rgba(0,0,0,0.04)] border border-[#E6E5E0]'
-                  : 'text-[#4B5563] hover:text-[#18181B]'
-              }`}
-              title="Blind cloud blueprint generation with automatic offline cache fallback"
-            >
-              {posture === 'balanced' && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
-              )}
-              <span>Smart Hybrid</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => onChangePosture('balanced')}
+                className={`px-2.5 py-1 rounded-[6px] text-xs transition-all flex items-center gap-1 cursor-pointer ${
+                  posture === 'balanced'
+                    ? 'font-medium bg-white text-[#15803D] shadow-[0_1px_2px_rgba(0,0,0,0.04)] border border-[#E6E5E0]'
+                    : 'text-[#4B5563] hover:text-[#18181B]'
+                }`}
+                title="Blind cloud blueprint generation with automatic offline cache fallback"
+              >
+                {posture === 'balanced' && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
+                )}
+                <span>Smart Hybrid</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onChangePosture('frontier')}
-              className={`px-2.5 py-1 rounded-[6px] text-xs transition-all flex items-center gap-1 cursor-pointer ${
-                posture === 'frontier'
-                  ? 'font-medium bg-white text-[#15803D] shadow-[0_1px_2px_rgba(0,0,0,0.04)] border border-[#E6E5E0]'
-                  : 'text-[#4B5563] hover:text-[#18181B]'
-              }`}
-              title="Frontier Cloud reasoning over abstract topology"
-            >
-              {posture === 'frontier' && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
-              )}
-              <span>Deep Analysis</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => onChangePosture('frontier')}
+                className={`px-2.5 py-1 rounded-[6px] text-xs transition-all flex items-center gap-1 cursor-pointer ${
+                  posture === 'frontier'
+                    ? 'font-medium bg-white text-[#15803D] shadow-[0_1px_2px_rgba(0,0,0,0.04)] border border-[#E6E5E0]'
+                    : 'text-[#4B5563] hover:text-[#18181B]'
+                }`}
+                title="Frontier Cloud reasoning over abstract topology"
+              >
+                {posture === 'frontier' && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
+                )}
+                <span>Deep Analysis</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-[#6B7280] leading-tight sm:text-right max-w-md">
+              Uses <span className="font-medium text-[#18181B]">on-device Gemini Nano</span> when supported, and seamlessly falls back to{' '}
+              <span className="font-medium text-[#15803D]">anonymized Cloud Gemini (0 bytes raw PII)</span> on any standard browser.
+            </p>
           </div>
         </div>
 
@@ -533,8 +664,31 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
           </div>
         )}
 
-        {/* Lower Strip: Modern AI Prompt Bar */}
+        {/* Lower Strip: 1-Click Sample Briefs & Modern AI Prompt Bar */}
         <div className="pt-3">
+          {/* 3 Compact 1-Click Sample Briefs */}
+          <div className="mb-2.5 flex items-center flex-wrap gap-1.5">
+            <span className="text-[11px] font-medium text-[#6B7280] mr-0.5">Try Sample:</span>
+            {SAMPLE_BRIEFS.map((sample) => {
+              const isLoaded = files.some((f) => f.id === sample.id);
+              return (
+                <button
+                  key={sample.id}
+                  type="button"
+                  onClick={() => handleLoadSampleBrief(sample)}
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
+                    isLoaded
+                      ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
+                      : 'bg-[#F7F7F5] hover:bg-[#EFEFEA] border-[#E6E5E0] text-[#18181B]'
+                  }`}
+                  title={`Load ${sample.fileName} into local browser memory`}
+                >
+                  {sample.label}
+                </button>
+              );
+            })}
+          </div>
+
           {uploadError && (
             <div
               role="alert"
@@ -599,86 +753,117 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
             </button>
           </form>
 
-          {/* Quick Starter Suggestions (Shown when prompt is empty) */}
-          {!prompt && (
-            <div className="mt-2.5 flex items-center flex-wrap gap-1.5 animate-in fade-in duration-200">
-              <span className="text-[11px] text-[#71717A] mr-1">Inspirations:</span>
-              {STARTER_PROMPT_SUGGESTIONS.map((item) => (
+          {/* Progressive Disclosure: Prompt Ideas + Optional Benchmark Reference */}
+          <div className="mt-2.5 space-y-2">
+            {!prompt && (
+              <div>
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => onChangePrompt(item.prompt)}
-                  className="px-2 py-0.5 rounded-md bg-[#F7F7F5] hover:bg-[#EFEFEA] border border-[#E6E5E0] text-[11px] text-[#4B5563] hover:text-[#18181B] transition-colors cursor-pointer"
+                  onClick={() => setShowPromptIdeas((prev) => !prev)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B7280] hover:text-[#18181B] transition-colors cursor-pointer"
                 >
-                  {item.label}
+                  <span>Prompt ideas</span>
+                  <ChevronDown
+                    className={`w-3 h-3 transition-transform ${showPromptIdeas ? 'rotate-180' : ''}`}
+                  />
                 </button>
-              ))}
-            </div>
-          )}
-          {/* Optional Benchmark & Reference Source Input */}
-          {onChangeBenchmarkSourceTitle && onChangeBenchmarkReferenceText && (
-            <div data-tutorial-anchor="tutorial-grounded-benchmarks" className="mt-3">
-              <BenchmarkReferenceInput
-                sourceTitle={benchmarkSourceTitle}
-                onChangeSourceTitle={onChangeBenchmarkSourceTitle}
-                referenceText={benchmarkReferenceText}
-                onChangeReferenceText={onChangeBenchmarkReferenceText}
-              />
-            </div>
-          )}
+                {showPromptIdeas && (
+                  <div className="mt-1.5 flex items-center flex-wrap gap-1.5 animate-in fade-in duration-150">
+                    {STARTER_PROMPT_SUGGESTIONS.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onChangePrompt(item.prompt)}
+                        className="px-2 py-0.5 rounded-md bg-[#F7F7F5] hover:bg-[#EFEFEA] border border-[#E6E5E0] text-[11px] text-[#4B5563] hover:text-[#18181B] transition-colors cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Optional Benchmark & Reference Source Input */}
+            {onChangeBenchmarkSourceTitle && onChangeBenchmarkReferenceText && (
+              <div data-tutorial-anchor="tutorial-grounded-benchmarks">
+                <BenchmarkReferenceInput
+                  sourceTitle={benchmarkSourceTitle}
+                  onChangeSourceTitle={onChangeBenchmarkSourceTitle}
+                  referenceText={benchmarkReferenceText}
+                  onChangeReferenceText={onChangeBenchmarkReferenceText}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
       {/* ─── INITIAL CALM EMPTY STATE (When no analysis has been executed yet) ──── */}
       {!hasResults && !isRunning && !comparedSessionTitle && (
-        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] text-center animate-in fade-in duration-300">
-          <div className="w-12 h-12 rounded-2xl bg-[#F7F7F5] border border-[#E6E5E0] flex items-center justify-center text-[#15803D] mx-auto mb-4">
-            <UploadCloud className="w-6 h-6" />
+        <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] text-center animate-in fade-in duration-300">
+          <div className="w-11 h-11 rounded-2xl bg-[#F7F7F5] border border-[#E6E5E0] flex items-center justify-center text-[#15803D] mx-auto mb-3.5">
+            <UploadCloud className="w-5 h-5" />
           </div>
 
           <h2 className="text-base font-semibold text-[#18181B] tracking-tight">
             {files.length === 0
-              ? 'Add your confidential files or notes to begin'
+              ? 'Drop a document, paste notes, or pick a sample above'
               : `${files.length} ${files.length === 1 ? 'file' : 'files'} loaded in private memory`}
           </h2>
 
           <p className="text-xs text-[#6B7280] max-w-md mx-auto mt-1.5 leading-relaxed">
             {files.length === 0
-              ? 'Drag & drop local files (.pdf, .csv, .txt, .json, .log) or paste raw text above. Documents are parsed purely in browser memory with zero network upload.'
-              : 'Type a question or select an inspiration prompt above, then click Analyze Privately to execute on-device Stage 1 extraction.'}
+              ? 'Supports .pdf, .csv, .txt, .json, and .log files. Everything is parsed locally in browser memory with zero raw upload.'
+              : 'Pick a mode above, confirm your question, and click Analyze Privately.'}
           </p>
 
-          {/* 3 Privacy Pillars */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto mt-7 text-left">
-            <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
-              <div className="flex items-center gap-1.5 text-[#15803D] font-semibold text-xs mb-1">
-                <Lock className="w-3.5 h-3.5" />
-                <span>0 Bytes Raw Leak</span>
-              </div>
-              <p className="text-[11px] text-[#6B7280] leading-snug">
-                Raw PII, names, and numbers never leave local device memory.
-              </p>
-            </div>
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={() => setShowPrivacyDetails((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F7F7F5] hover:bg-[#EFEFEA] border border-[#E6E5E0] text-[11px] font-medium text-[#4B5563] hover:text-[#18181B] transition-colors cursor-pointer"
+            >
+              <Shield className="w-3.5 h-3.5 text-[#15803D]" />
+              <span>How PRISM protects your data</span>
+              <ChevronDown
+                className={`w-3 h-3 transition-transform ${showPrivacyDetails ? 'rotate-180' : ''}`}
+              />
+            </button>
 
-            <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
-              <div className="flex items-center gap-1.5 text-[#1D4ED8] font-semibold text-xs mb-1">
-                <Zap className="w-3.5 h-3.5" />
-                <span>Gemini Nano 4</span>
-              </div>
-              <p className="text-[11px] text-[#6B7280] leading-snug">
-                Chrome on-device AI extracts &lt;2 KB anonymized abstract topology.
-              </p>
-            </div>
+            {showPrivacyDetails && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto mt-4 text-left animate-in fade-in duration-150">
+                <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
+                  <div className="flex items-center gap-1.5 text-[#15803D] font-semibold text-xs mb-1">
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>0 Bytes Raw Leak</span>
+                  </div>
+                  <p className="text-[11px] text-[#6B7280] leading-snug">
+                    Raw PII, names, and numbers never leave local device memory.
+                  </p>
+                </div>
 
-            <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
-              <div className="flex items-center gap-1.5 text-[#B45309] font-semibold text-xs mb-1">
-                <Shield className="w-3.5 h-3.5" />
-                <span>Air-Gap Ready</span>
+                <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
+                  <div className="flex items-center gap-1.5 text-[#1D4ED8] font-semibold text-xs mb-1">
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>Elastic Hybrid AI</span>
+                  </div>
+                  <p className="text-[11px] text-[#6B7280] leading-snug">
+                    Uses on-device Gemini Nano when supported, or anonymized Cloud Gemini (0 bytes raw PII).
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
+                  <div className="flex items-center gap-1.5 text-[#B45309] font-semibold text-xs mb-1">
+                    <Shield className="w-3.5 h-3.5" />
+                    <span>Air-Gap Ready</span>
+                  </div>
+                  <p className="text-[11px] text-[#6B7280] leading-snug">
+                    Cached reasoning blueprints execute completely offline in &lt;100ms.
+                  </p>
+                </div>
               </div>
-              <p className="text-[11px] text-[#6B7280] leading-snug">
-                Cached reasoning blueprints execute completely offline in &lt;100ms.
-              </p>
-            </div>
+            )}
           </div>
         </div>
       )}

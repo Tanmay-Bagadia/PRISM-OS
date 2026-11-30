@@ -474,3 +474,66 @@ Contact: [REDACTED_EMAIL] | [REDACTED_PHONE]`;
   return { letter, source: 'LOCAL_SYNTHESIS' };
 }
 
+const FALLBACK_ORG_LABEL_RE =
+  /\b(?:Company|Organization|Org|Disclosing Party|Receiving Party|Employer|Provider|Hospital|Clinic|Vendor|Institution)[ \t]*:[ \t]*([A-Z][A-Za-z0-9&.,'’-]+(?:[ \t]+[A-Z0-9][A-Za-z0-9&.,'’-]*){0,5})/g;
+
+const FALLBACK_PERSON_LABEL_RE =
+  /\b(?:Patient(?:[ \t]+Name)?|Client|Customer|Employee(?:[ \t]+Name)?|Doctor|Physician|Attending(?:[ \t]+Physician)?|Signatory|Subject|Target|CFO|CEO|CTO|Name|Filed[ \t]+By|Inventor)[ \t]*:[ \t]*([A-Z][a-zA-Z.'-]+(?:[ \t]+[A-Z][a-zA-Z.'-]+){0,3})/g;
+
+const FALLBACK_TITLE_PERSON_RE =
+  /\b(?:Dr|Mr|Mrs|Ms|Prof)\.?\s+[A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){0,2}\b/g;
+
+const FALLBACK_ORG_SUFFIX_RE =
+  /\b[A-Z][A-Za-z0-9&.'-]*(?:[ \t]+[A-Z][A-Za-z0-9&.'-]*){0,4}[ \t]+(?:Pvt\.?[ \t]*Ltd\.?|Pty\.?[ \t]*Ltd\.?|Inc\.?|LLC|Ltd\.?|Corp\.?|Corporation|LLP|LP|GmbH|PLC|Group|Partners|Holdings|Bank|University|Trust|Therapeutics|Technologies|Robotics|Hospital|Clinic|Labs)\b/g;
+
+/**
+ * Derives a fallback PII redaction map from an abstract topology and optional raw text.
+ */
+export function deriveFallbackRedactionMap(
+  rawContent?: string,
+  topology?: AbstractTopology | null
+): Record<string, string> {
+  const map: Record<string, string> = {};
+  let personIdx = 0;
+  let orgIdx = 0;
+
+  const addOrg = (raw: string) => {
+    const clean = raw.trim();
+    if (clean.length > 1 && !/^(?:Organization_|Company_|\[)/i.test(clean) && !map[clean]) {
+      map[clean] = `[ORGANIZATION_${indexToTag(orgIdx++)}]`;
+    }
+  };
+
+  const addPerson = (raw: string) => {
+    const clean = raw.trim();
+    if (clean.length > 1 && !/^(?:Person_|\[)/i.test(clean) && !map[clean]) {
+      map[clean] = `[PERSON_${indexToTag(personIdx++)}]`;
+    }
+  };
+
+  if (topology?.entities) {
+    for (const entity of topology.entities) {
+      if (entity.type === 'person') addPerson(entity.label);
+      if (entity.type === 'organization' || entity.type === 'company') addOrg(entity.label);
+    }
+  }
+
+  if (!rawContent?.trim()) return map;
+
+  for (const m of rawContent.matchAll(FALLBACK_ORG_LABEL_RE)) {
+    if (m[1]) addOrg(m[1]);
+  }
+  for (const m of rawContent.matchAll(FALLBACK_ORG_SUFFIX_RE)) {
+    if (m[0]) addOrg(m[0]);
+  }
+  for (const m of rawContent.matchAll(FALLBACK_PERSON_LABEL_RE)) {
+    if (m[1]) addPerson(m[1]);
+  }
+  for (const m of rawContent.matchAll(FALLBACK_TITLE_PERSON_RE)) {
+    if (m[0]) addPerson(m[0]);
+  }
+
+  return map;
+}
+
+
