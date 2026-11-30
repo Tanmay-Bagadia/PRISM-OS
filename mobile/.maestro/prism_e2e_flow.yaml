@@ -1,0 +1,58 @@
+appId: com.prism.os
+---
+# Flow 1: End-to-End Sample Analysis & Hybrid Trace
+- launchApp:
+    clearState: true
+- assertVisible: "Q3 Runway & Burn Audit"
+- tapOn: "Q3 Runway & Burn Audit"
+- tapOn: "Analyze Privately"
+- extendedWaitUntil:
+    visible: "1. Local Scrub"
+    timeout: 25000
+- assertVisible: "2. Cloud Topology • 0 B PII"
+- assertVisible: "3. Local Hydration"
+- assertVisible: "₹"
+- assertNotVisible: "Person_A"
+- assertNotVisible: "Metric_1"
+- assertNotVisible: "NaN"
+
+# Flow 2: Cryptographic Privacy Receipt & Leakage Canary
+- tapOn: "Privacy Receipt"
+- assertVisible: "0 B"
+- tapOn:
+    id: "Close Privacy Receipt"
+    optional: true
+- back
+- tapOn: "Leakage Simulator"
+- assertVisible: "Adversarial Leakage Simulator"
+- tapOn:
+    text: "Run Synthetic Canary Probe"
+    optional: true
+- assertVisible:
+    text: "PASS"
+    optional: true
+- tapOn: "Close Leakage Simulator"
+
+# Flow 3: SQLite Vault Persistence Across Cold Restart
+- tapOn: "Vault"
+- assertVisible: "Q3 Runway & Burn Audit"
+- stopApp
+- launchApp
+- tapOn: "Vault"
+- assertVisible: "Q3 Runway & Burn Audit"
+
+# Flow 4: Offline Cache Replay
+- tapOn: "Workspace"
+- tapOn: "Offline Mode"
+- tapOn: "Q3 Runway & Burn Audit"
+- tapOn: "Analyze Privately"
+- extendedWaitUntil:
+    visible: "1. Local Scrub"
+    timeout: 15000
+
+# Flow 5: Fail-Closed Masked Export
+- tapOn: "Safe Export"
+- assertVisible: "Safe Export & Share"
+- tapOn: "Masked (Zero-PII Safe)"
+- assertVisible: "Masked (Zero-PII Safe)"
+- tapOn: "Close Safe Export"

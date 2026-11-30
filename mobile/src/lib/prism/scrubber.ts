@@ -34,7 +34,7 @@ const SCRUB_RULES: ReadonlyArray<ScrubRule> = [
   {
     name: 'labeled_ids',
     pattern:
-      /\b(NPI|MRN|EIN|PAN|Passport|Member\s*ID|Policy(?:\s*No\.?)?|Tax\s*ID|Routing(?:\s+Number)?|Account(?:\s+(?:ID|Number|No\.?))?)\s*(?::|#|:?\s*#)\s*(?=[A-Za-z0-9-]*\d)([A-Za-z0-9][A-Za-z0-9-]{3,})\b/gi,
+      /\b(NPI|MRN|EIN|PAN|Passport|Member\s*ID|Policy(?:\s*No\.?)?|Tax\s*ID|Routing(?:\s+Number)?|Account(?:\s+(?:ID|Number|No\.?))?)\s*(?::|#|-|:?\s*#)\s*(?=[A-Za-z0-9-]*\d)([A-Za-z0-9][A-Za-z0-9-]{3,})\b/gi,
     replacement: '$1: [ID_REDACTED]',
   },
   // 2.7. Indian PAN & Aadhaar national IDs
