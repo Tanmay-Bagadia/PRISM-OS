@@ -105,29 +105,31 @@ const SAMPLE_BRIEFS: SampleBrief[] = [
     description: 'Sample brief • Local RAM only',
     category: 'finance',
     defaultPrompt:
-      'Audit monthly burn rate in INR, evaluate gross margin trend, and identify top cost levers to extend runway past 24 months.',
+      'Audit monthly burn rate in INR, evaluate gross margin compression, and identify cost cuts to extend runway past 24 months.',
     content: `CONFIDENTIAL INTERNAL FINANCE BRIEF — VELOCE FINTECH PVT. LTD.
-Prepared by: Aarav Mehta (CFO) | Contact: aarav.mehta@velocefintech.example | +91-98204-55190
+Prepared by: Aarav Mehta (CFO) | Email: aarav.mehta@velocefintech.example | Phone: +91-98204-55190
 Corporate ID: CIN U72900MH2021PTC361420 | GSTIN: 27AABCV4821M1Z5 | HDFC Treasury Acct: 50200048192044
 Period: Q3 FY2026 (Jul–Sep 2026)
 
 1. Cash & Runway Summary:
-- Closing Cash & Equivalents: ₹4,85,00,000 (INR 4.85 Cr)
-- Monthly Gross Burn: ₹62,40,000 (up 11.4% QoQ)
+- Closing Cash Balance: ₹4,85,00,000
+- Monthly Gross Burn: ₹62,40,000 (+11.4% QoQ)
+- Monthly Recurring Revenue (MRR): ₹35,40,000
 - Monthly Net Revenue: ₹38,10,000 (MRR ₹35,40,000 + onboarding ₹2,70,000)
 - Monthly Net Burn: ₹24,30,000
-- Implied Runway at Current Net Burn: 19.9 months
+- Implied Cash Runway: 19.9 months (Board Minimum Target: 24.0 months)
 
 2. Cost & Margin Breakdown:
-- Gross Margin: 58.4% (down from 63.1% in Q2 due to payment gateway & cloud egress spikes)
-- Engineering & Ops Payroll (18 FTEs): ₹36,80,000 / mo
-- Cloud & GPU Inference Spend (AWS Mumbai): ₹14,20,000 / mo (+29% QoQ)
-- GTM & Enterprise Sales: ₹7,90,000 / mo
-- Office Lease & Compliance Retainer: ₹3,50,000 / mo
+- Gross Margin: 58.4% (down 4.7 pts from 63.1% in Q2 FY2026)
+- Engineering & Ops Payroll (18 FTEs): ₹36,80,000 / month
+- AWS Mumbai GPU & Cloud Spend: ₹14,20,000 / month (+29.0% QoQ)
+- GTM & Enterprise Sales: ₹7,90,000 / month
+- Office Lease & Compliance Retainer: ₹3,50,000 / month
 
-3. Key Risks Flagged:
-- Top 2 enterprise clients (ApexNBFC Ltd., Kaveri Capital) represent 44% of ARR; ApexNBFC renewal due Nov 30.
-- Unoptimized staging clusters account for ~₹3,40,000/mo in idle cloud spend.`,
+3. Anomalies & Decision Point:
+- Idle Staging Cluster Waste: ₹3,40,000 / month in unscheduled non-prod GPU instances.
+- Payment Gateway Overage: ₹1,90,000 / month above contracted MDR tier.
+- Runway Recovery Target: Cutting ₹5,30,000 / month (idle staging + MDR renegotiation) lowers Net Burn to ₹19,00,000 / month and extends runway to 25.5 months before ApexNBFC Ltd. (26% of ARR) and Kaveri Capital (18% of ARR) renewals on 2026-11-30.`,
   },
   {
     id: 'sample_clinical_usd',
@@ -136,15 +138,15 @@ Period: Q3 FY2026 (Jul–Sep 2026)
     description: 'Sample brief • Local RAM only',
     category: 'health',
     defaultPrompt:
-      'Flag out-of-range lab biomarkers, check the itemized medical bill for duplicate or inflated charges, and summarize follow-up questions.',
+      'Flag out-of-range lab biomarkers, isolate duplicate or inflated charges in the itemized bill, and compute the adjusted balance due.',
     content: `PATIENT CLINICAL LAB & ITEMIZED BILLING SUMMARY
 Patient Name: Elena Rostova | DOB: 1978-04-19 | MRN: MRN-884920-CA
 Phone: (415) 555-0194 | Insurance Policy: BCBS-PPO-9948210
 Facility: Pacific Crest Medical Center | Attending: Dr. Marcus Vance, MD (NPI: 1497820314)
-Date of Service: 2026-10-14
+Date of Service: 2026-10-14 | Invoice: PCMC-2026-77412
 
 1. Laboratory Panel Results:
-- HbA1c: 6.8% (Reference: <5.7% | Flag: HIGH — Prediabetic/Diabetic threshold)
+- HbA1c: 6.8% (Reference: <5.7% | Flag: HIGH — exceeds 6.5% diabetic threshold; prior 6.1%)
 - Fasting Glucose: 118 mg/dL (Reference: 70–99 mg/dL | Flag: HIGH)
 - LDL Cholesterol: 148 mg/dL (Reference: <100 mg/dL | Flag: HIGH)
 - HDL Cholesterol: 52 mg/dL (Reference: >45 mg/dL | Normal)
@@ -152,14 +154,16 @@ Date of Service: 2026-10-14
 - eGFR: 74 mL/min/1.73m2 (Reference: >60 | Normal)
 - Vitamin D (25-OH): 21 ng/mL (Reference: 30–100 ng/mL | Flag: LOW)
 
-2. Itemized Billing Statement (Invoice #PCMC-2026-77412):
-- CPT 99214 Outpatient Specialist Consultation: $680.00
+2. Itemized Billing & Anomaly Check:
+- CPT 99214 Outpatient Specialist Consultation: $680.00 (verify against in-network contracted rate)
 - CPT 80053 Comprehensive Metabolic Panel: $420.00
 - CPT 80061 Lipid Panel: $310.00
-- Facility Outpatient Clinic Fee (Line 4): $295.00
-- Facility Outpatient Clinic Fee (Line 5 — Duplicate Timestamp 10:14 AM): $295.00
+- Facility Outpatient Clinic Fee (Line 4, 10:14 AM): $295.00
+- Facility Outpatient Clinic Fee (Line 5, Duplicate 10:14 AM): $295.00
 - Total Billed: $2,000.00 | Plan Discount: -$960.00 | Insurance Paid: -$400.00
-- Patient Responsibility Balance Due: $640.00`,
+- Patient Responsibility Balance Due: $640.00
+- Duplicate Charge Flagged: $295.00 (Line 5 duplicates Line 4)
+- Adjusted Patient Balance Post-Dispute: $345.00`,
   },
   {
     id: 'sample_vendor_drift',
@@ -168,23 +172,24 @@ Date of Service: 2026-10-14
     description: 'Sample brief • Local RAM only',
     category: 'legal',
     defaultPrompt:
-      'Detect pricing uplift and term drift against original SaaS terms, flag auto-renewal deadlines, and draft negotiation counter-points.',
+      'Quantify pricing uplift above the MSA cap, flag term and SLA drift, and draft negotiation counter-points before the notice deadline.',
     content: `VENDOR RENEWAL & AMENDMENT NOTICE — CLOUDPULSE ANALYTICS CORP.
 Customer: Northstar Logistics Inc. | Account ID: ACCT-NSL-4419
-Primary Contact: Priya Nair (VP Procurement) | priya.nair@northstar-logistics.example
-Vendor Rep: Jordan Blake | j.blake@cloudpulse.example | Contract Ref: MSA-2024-882
+Primary Contact: Priya Nair (VP Procurement) | Email: priya.nair@northstar-logistics.example
+Vendor Rep: Jordan Blake | Email: j.blake@cloudpulse.example | Contract Ref: MSA-2024-882
 
-1. Renewal & Pricing Changes (Effective 2026-12-31):
+1. Renewal & Pricing Drift (Effective 2026-12-31):
 - Current Annual Subscription (2025–2026): $48,000 / year (12-month term)
 - Proposed Renewal Subscription (2026–2028): $61,440 / year (+28.0% uplift)
-- Original MSA Section 4.2 Cap: Annual renewal increases capped at 5% or CPI, whichever is lower.
-- Term Length Drift: Auto-renewal period extended from 12 months to 24 months without opt-out grace window.
-- Cancellation Notice Window: Must notify in writing 60 days prior (Deadline: 2026-11-01).
+- Contractual Renewal Cap (MSA Section 4.2): 5.0% max increase ($50,400 / year ceiling)
+- Annual Overcharge Above MSA Cap: $11,040 / year ($22,080 excess over 24-month lock-in)
+- Term Length Drift: 24 months (extended from 12 months; opt-out grace window removed)
+- Cancellation Notice Deadline: 2026-11-01 (60 days prior to 2026-12-31)
 
-2. New Fee & Liability Clauses:
-- Newly Added Data Egress Fee: $0.12 / GB for bulk warehouse exports (previously $0 / unlimited).
-- SLA Credit Reduction: Uptime guarantee lowered from 99.95% to 99.5% with credits capped at 5% of monthly fee.
-- Liability Cap: Remains capped at 1x trailing 12-month fees; broad vendor indemnification carve-out added for third-party subprocessors.`,
+2. New Fee, SLA & Liability Clauses:
+- Newly Added Data Egress Fee: $0.12 / GB (previously $0 / unlimited; $1,800 / year projected on 15 TB export)
+- SLA Uptime Guarantee: 99.5% (downgraded from 99.95%; credit cap reduced to 5% of monthly fee)
+- Liability Cap: 1x trailing 12-month fees; broad vendor indemnification carve-out added for third-party subprocessors`,
   },
 ];
 
@@ -278,6 +283,9 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
   const [pastedNotes, setPastedNotes] = React.useState('');
   const [uploadError, setUploadError] = React.useState<string | null>(null);
   const [showPromptIdeas, setShowPromptIdeas] = React.useState(false);
+  const [showBenchmarkInput, setShowBenchmarkInput] = React.useState(
+    () => Boolean(benchmarkSourceTitle.trim() || benchmarkReferenceText.trim())
+  );
   const [showPrivacyDetails, setShowPrivacyDetails] = React.useState(false);
 
   React.useEffect(() => {
@@ -287,6 +295,7 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
     setIsNotesBoxOpen(false);
     setUploadError(null);
     setShowPromptIdeas(false);
+    setShowBenchmarkInput(Boolean(benchmarkSourceTitle.trim() || benchmarkReferenceText.trim()));
   }, [sessionKey]);
 
   const activeFile = files.find((f) => f.id === activeFileId) || files[0];
@@ -613,9 +622,9 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
                 <span>Deep Analysis</span>
               </button>
             </div>
-            <p className="text-[11px] text-[#6B7280] leading-tight sm:text-right max-w-md">
-              Uses <span className="font-medium text-[#18181B]">on-device Gemini Nano</span> when supported, and seamlessly falls back to{' '}
-              <span className="font-medium text-[#15803D]">anonymized Cloud Gemini (0 bytes raw PII)</span> on any standard browser.
+            <p className="text-[11px] text-[#6B7280] leading-tight sm:text-right">
+              <span className="font-medium text-[#18181B]">Gemini Nano</span> on-device ·{' '}
+              <span className="font-medium text-[#15803D]">Anonymized Cloud</span> fallback (0 bytes PII)
             </p>
           </div>
         </div>
@@ -753,40 +762,72 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
             </button>
           </form>
 
-          {/* Progressive Disclosure: Prompt Ideas + Optional Benchmark Reference */}
-          <div className="mt-2.5 space-y-2">
-            {!prompt && (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowPromptIdeas((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B7280] hover:text-[#18181B] transition-colors cursor-pointer"
-                >
-                  <span>Prompt ideas</span>
-                  <ChevronDown
-                    className={`w-3 h-3 transition-transform ${showPromptIdeas ? 'rotate-180' : ''}`}
-                  />
-                </button>
-                {showPromptIdeas && (
-                  <div className="mt-1.5 flex items-center flex-wrap gap-1.5 animate-in fade-in duration-150">
-                    {STARTER_PROMPT_SUGGESTIONS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => onChangePrompt(item.prompt)}
-                        className="px-2 py-0.5 rounded-md bg-[#F7F7F5] hover:bg-[#EFEFEA] border border-[#E6E5E0] text-[11px] text-[#4B5563] hover:text-[#18181B] transition-colors cursor-pointer"
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
+          {/* Compact Secondary Toolbar: Prompt Ideas + Optional Benchmark Reference */}
+          <div className="mt-2.5 pt-2.5 border-t border-[#F0EFEA] space-y-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                {!prompt && (
+                  <button
+                    type="button"
+                    onClick={() => setShowPromptIdeas((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                      showPromptIdeas
+                        ? 'bg-[#EFEFEA] text-[#18181B]'
+                        : 'text-[#6B7280] hover:text-[#18181B] hover:bg-[#F7F7F5]'
+                    }`}
+                  >
+                    <span>Prompt ideas</span>
+                    <ChevronDown
+                      className={`w-3 h-3 transition-transform ${showPromptIdeas ? 'rotate-180' : ''}`}
+                    />
+                  </button>
                 )}
+              </div>
+
+              {onChangeBenchmarkSourceTitle && onChangeBenchmarkReferenceText && (
+                <div data-tutorial-anchor="tutorial-grounded-benchmarks">
+                  <button
+                    type="button"
+                    onClick={() => setShowBenchmarkInput((prev) => !prev)}
+                    aria-expanded={showBenchmarkInput}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
+                      showBenchmarkInput || benchmarkSourceTitle.trim() || benchmarkReferenceText.trim()
+                        ? 'bg-[#F7F7F5] border-[#D4D4D8] text-[#18181B]'
+                        : 'bg-white border-[#E6E5E0] text-[#6B7280] hover:text-[#18181B] hover:bg-[#F7F7F5]'
+                    }`}
+                  >
+                    <span>Benchmark &amp; Reference</span>
+                    {(benchmarkSourceTitle.trim() || benchmarkReferenceText.trim()) && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] text-[#15803D]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
+                        Attached
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`w-3 h-3 transition-transform ${showBenchmarkInput ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {!prompt && showPromptIdeas && (
+              <div className="flex items-center flex-wrap gap-1.5 animate-in fade-in duration-150">
+                {STARTER_PROMPT_SUGGESTIONS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onChangePrompt(item.prompt)}
+                    className="px-2 py-0.5 rounded-md bg-[#F7F7F5] hover:bg-[#EFEFEA] border border-[#E6E5E0] text-[11px] text-[#4B5563] hover:text-[#18181B] transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
             )}
 
-            {/* Optional Benchmark & Reference Source Input */}
-            {onChangeBenchmarkSourceTitle && onChangeBenchmarkReferenceText && (
-              <div data-tutorial-anchor="tutorial-grounded-benchmarks">
+            {onChangeBenchmarkSourceTitle && onChangeBenchmarkReferenceText && showBenchmarkInput && (
+              <div className="animate-in fade-in duration-150">
                 <BenchmarkReferenceInput
                   sourceTitle={benchmarkSourceTitle}
                   onChangeSourceTitle={onChangeBenchmarkSourceTitle}
@@ -799,30 +840,32 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
         </div>
       </section>
 
-      {/* ─── INITIAL CALM EMPTY STATE (When no analysis has been executed yet) ──── */}
+      {/* ─── INITIAL CALM EMPTY STATE (Compact privacy & drop hint when no results yet) ─ */}
       {!hasResults && !isRunning && !comparedSessionTitle && (
-        <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] text-center animate-in fade-in duration-300">
-          <div className="w-11 h-11 rounded-2xl bg-[#F7F7F5] border border-[#E6E5E0] flex items-center justify-center text-[#15803D] mx-auto mb-3.5">
-            <UploadCloud className="w-5 h-5" />
-          </div>
+        <div className="bg-white rounded-2xl px-5 py-4 border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] animate-in fade-in duration-300">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0] flex items-center justify-center text-[#15803D] shrink-0">
+                <UploadCloud className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-xs font-semibold text-[#18181B] tracking-tight">
+                  {files.length === 0
+                    ? 'Drop a document, paste notes, or pick a sample above'
+                    : `${files.length} ${files.length === 1 ? 'file' : 'files'} loaded in private memory`}
+                </h2>
+                <p className="text-[11px] text-[#6B7280] truncate">
+                  {files.length === 0
+                    ? 'Supports .pdf, .csv, .txt, .json, and .log in browser memory with zero raw upload.'
+                    : 'Pick a mode above, confirm your question, and click Analyze Privately.'}
+                </p>
+              </div>
+            </div>
 
-          <h2 className="text-base font-semibold text-[#18181B] tracking-tight">
-            {files.length === 0
-              ? 'Drop a document, paste notes, or pick a sample above'
-              : `${files.length} ${files.length === 1 ? 'file' : 'files'} loaded in private memory`}
-          </h2>
-
-          <p className="text-xs text-[#6B7280] max-w-md mx-auto mt-1.5 leading-relaxed">
-            {files.length === 0
-              ? 'Supports .pdf, .csv, .txt, .json, and .log files. Everything is parsed locally in browser memory with zero raw upload.'
-              : 'Pick a mode above, confirm your question, and click Analyze Privately.'}
-          </p>
-
-          <div className="mt-5">
             <button
               type="button"
               onClick={() => setShowPrivacyDetails((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F7F7F5] hover:bg-[#EFEFEA] border border-[#E6E5E0] text-[11px] font-medium text-[#4B5563] hover:text-[#18181B] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F7F7F5] hover:bg-[#EFEFEA] border border-[#E6E5E0] text-[11px] font-medium text-[#4B5563] hover:text-[#18181B] transition-colors cursor-pointer shrink-0 self-start sm:self-center"
             >
               <Shield className="w-3.5 h-3.5 text-[#15803D]" />
               <span>How PRISM protects your data</span>
@@ -830,41 +873,41 @@ export const RelayWorkspace: React.FC<RelayWorkspaceProps> = ({
                 className={`w-3 h-3 transition-transform ${showPrivacyDetails ? 'rotate-180' : ''}`}
               />
             </button>
-
-            {showPrivacyDetails && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto mt-4 text-left animate-in fade-in duration-150">
-                <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
-                  <div className="flex items-center gap-1.5 text-[#15803D] font-semibold text-xs mb-1">
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>0 Bytes Raw Leak</span>
-                  </div>
-                  <p className="text-[11px] text-[#6B7280] leading-snug">
-                    Raw PII, names, and numbers never leave local device memory.
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
-                  <div className="flex items-center gap-1.5 text-[#1D4ED8] font-semibold text-xs mb-1">
-                    <Zap className="w-3.5 h-3.5" />
-                    <span>Elastic Hybrid AI</span>
-                  </div>
-                  <p className="text-[11px] text-[#6B7280] leading-snug">
-                    Uses on-device Gemini Nano when supported, or anonymized Cloud Gemini (0 bytes raw PII).
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
-                  <div className="flex items-center gap-1.5 text-[#B45309] font-semibold text-xs mb-1">
-                    <Shield className="w-3.5 h-3.5" />
-                    <span>Air-Gap Ready</span>
-                  </div>
-                  <p className="text-[11px] text-[#6B7280] leading-snug">
-                    Cached reasoning blueprints execute completely offline in &lt;100ms.
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
+
+          {showPrivacyDetails && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3.5 pt-3.5 border-t border-[#F0EFEA] text-left animate-in fade-in duration-150">
+              <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
+                <div className="flex items-center gap-1.5 text-[#15803D] font-semibold text-xs mb-1">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>0 Bytes Raw Leak</span>
+                </div>
+                <p className="text-[11px] text-[#6B7280] leading-snug">
+                  Raw PII, names, and numbers never leave local device memory.
+                </p>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
+                <div className="flex items-center gap-1.5 text-[#1D4ED8] font-semibold text-xs mb-1">
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Elastic Hybrid AI</span>
+                </div>
+                <p className="text-[11px] text-[#6B7280] leading-snug">
+                  Uses on-device Gemini Nano when supported, or anonymized Cloud Gemini (0 bytes raw PII).
+                </p>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#F7F7F5] border border-[#E6E5E0]">
+                <div className="flex items-center gap-1.5 text-[#B45309] font-semibold text-xs mb-1">
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Air-Gap Ready</span>
+                </div>
+                <p className="text-[11px] text-[#6B7280] leading-snug">
+                  Cached reasoning blueprints execute completely offline in &lt;100ms.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -222,11 +222,17 @@ export const PrivacyReceiptDrawer: React.FC<PrivacyReceiptDrawerProps> = ({
                   <span>
                     {verdict === 'VERIFIED_LOCAL_ONLY'
                       ? 'Verified 100% Local (0 B Cloud)'
-                      : 'Verified 0 Raw PII Sent'}
+                      : 'Local Redaction Applied'}
                   </span>
                 </span>
               )}
             </div>
+
+            {!isNoRun && verdict !== 'VERIFIED_LOCAL_ONLY' && (
+              <p className="text-[11px] text-[#4B5563] leading-relaxed">
+                Defense-in-depth local redaction — inspect the outbound topology below or run the Leakage Simulator to verify residual re-identification risk.
+              </p>
+            )}
 
             {/* Kept On-Device vs. Sent to Cloud */}
             <div className="grid grid-cols-2 gap-2.5">

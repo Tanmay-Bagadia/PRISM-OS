@@ -251,7 +251,7 @@ export const HistoryTimelineDrawer: React.FC<HistoryTimelineDrawerProps> = ({
           {/* Local-Only Storage Badge */}
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-medium text-[#15803D]">
             <HardDrive className="w-3.5 h-3.5 shrink-0" />
-            <span>100% Stored Locally in IndexedDB • 0 Bytes Cloud</span>
+            <span>Client-side AES-GCM encryption at rest (browser-scoped key)</span>
           </div>
 
           {/* Folder Organizer Bar */}

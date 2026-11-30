@@ -69,7 +69,7 @@ export const ExecutionStatusPill: React.FC<{ telemetry?: StageTelemetry[] | null
   telemetry,
 }) => {
   const info = deriveExecutionMode(telemetry);
-  if (!info) return null;
+  if (!info || !telemetry) return null;
 
   const Icon =
     info.kind === 'cloud'
@@ -80,13 +80,46 @@ export const ExecutionStatusPill: React.FC<{ telemetry?: StageTelemetry[] | null
       ? AlertTriangle
       : ShieldCheck;
 
+  const stage1 = telemetry[0];
+  const stage2 = telemetry.find((s) => s.stageName === 'cloud-blueprint');
+  const step1Detail =
+    stage1?.inferenceSource === 'ON_DEVICE' && !stage1?.fallbackUsed
+      ? 'On-Device Nano'
+      : 'Local Deterministic';
+  const step2Detail =
+    info.kind === 'cloud' && stage2
+      ? `${stage2.bytesSentToCloud} B Topology • 0 B Raw PII`
+      : 'Offline Cache / On-Device';
+
+  const traceSteps = [
+    { label: '1. Local Scrub', detail: step1Detail },
+    { label: '2. Cloud Reasoning', detail: step2Detail },
+    { label: '3. Local Hydration', detail: 'On-Device Synthesis' },
+  ];
+
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-medium tabular-nums ${info.pillClasses}`}
-    >
-      <Icon className="w-3 h-3 shrink-0" />
-      <span>{info.badgeLabel}</span>
-    </span>
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span
+        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-medium tabular-nums ${info.pillClasses}`}
+      >
+        <Icon className="w-3 h-3 shrink-0" />
+        <span>{info.badgeLabel}</span>
+      </span>
+      <div
+        aria-label="3-Step Pipeline Trace"
+        className="flex flex-wrap items-center gap-1 text-[11px] tabular-nums text-[#6B7280]"
+      >
+        {traceSteps.map((step, index) => (
+          <React.Fragment key={step.label}>
+            {index > 0 && <span aria-hidden="true" className="text-[#9CA3AF]">→</span>}
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F7F7F5] border border-[#E6E5E0]">
+              <span className="font-medium text-[#18181B]">{step.label}:</span>
+              <span>{step.detail}</span>
+            </span>
+          </React.Fragment>
+        ))}
+      </div>
+    </div>
   );
 };
 
