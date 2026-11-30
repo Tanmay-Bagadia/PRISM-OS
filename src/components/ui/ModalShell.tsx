@@ -65,7 +65,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-[#18181B]/30 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-[#18181B]/30 dark:bg-black/70 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -75,7 +75,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`relative z-10 w-full max-w-2xl bg-white rounded-2xl border border-[#E6E5E0] shadow-2xl flex flex-col overflow-hidden outline-none ${panelClassName}`}
+        className={`relative z-10 w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl border border-[#E6E5E0] dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden outline-none ${panelClassName}`}
       >
         {children}
       </div>

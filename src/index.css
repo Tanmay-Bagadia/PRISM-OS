@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   :root {
     --bg-canvas: #F7F7F5;
@@ -15,13 +17,28 @@
     --primary-border: #A7F3D0;
   }
 
+  :root.dark {
+    --bg-canvas: #020617;
+    --bg-surface: #0F172A;
+    --border-hairline: #1E293B;
+    --border-subtle: #1E293B;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --primary-container: #059669;
+    --primary-bg: rgba(16, 185, 129, 0.12);
+    --primary-border: rgba(16, 185, 129, 0.35);
+    color-scheme: dark;
+  }
+
   body {
-    background-color: #F7F7F5;
-    color: #18181B;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   code, pre, .font-mono {
@@ -53,10 +70,22 @@
   background: #D4D4D8;
 }
 
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
 /* Checklist item strike styling */
 .line-strike {
   text-decoration: line-through;
   color: #94A3B8;
+}
+
+.dark .line-strike {
+  color: #64748B;
 }
 
 /* Subtle glow utilities */

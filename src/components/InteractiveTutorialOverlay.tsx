@@ -363,7 +363,7 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
             ].join(' ');
             return (
               <div
-                className="fixed inset-0 backdrop-blur-md bg-slate-950/45 transition-opacity duration-300 pointer-events-none"
+                className="fixed inset-0 backdrop-blur-md bg-slate-950/45 dark:bg-black/70 transition-opacity duration-300 pointer-events-none"
                 style={{
                   clipPath: `path(evenodd, "${d}")`,
                   WebkitClipPath: `path(evenodd, "${d}")`,
@@ -414,7 +414,7 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
       ) : (
         /* Graceful fallback when target element is not rendered on screen */
         <div
-          className="fixed inset-0 backdrop-blur-md bg-slate-950/45 transition-opacity duration-300 pointer-events-auto"
+          className="fixed inset-0 backdrop-blur-md bg-slate-950/45 dark:bg-black/70 transition-opacity duration-300 pointer-events-auto"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -428,12 +428,12 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
           left: cardPosition.left,
           width: cardWidth,
         }}
-        className="fixed z-50 pointer-events-auto bg-white border border-[#E6E5E0] rounded-2xl shadow-[0_16px_40px_rgba(24,24,27,0.18)] p-5 flex flex-col gap-3.5 max-h-[calc(100vh-32px)] overflow-y-auto transition-all duration-300 ease-out"
+        className="fixed z-50 pointer-events-auto bg-white dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-800 rounded-2xl shadow-[0_16px_40px_rgba(24,24,27,0.18)] dark:shadow-2xl p-5 flex flex-col gap-3.5 max-h-[calc(100vh-32px)] overflow-y-auto transition-all duration-300 ease-out"
       >
         {/* Header: Step pills + Close */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono font-medium text-[#4B5563] bg-[#F7F7F5] border border-[#E6E5E0] px-2 py-0.5 rounded-full tabular-nums">
+            <span className="text-[11px] font-mono font-medium text-[#4B5563] dark:text-slate-300 bg-[#F7F7F5] dark:bg-slate-800 border border-[#E6E5E0] dark:border-slate-700 px-2 py-0.5 rounded-full tabular-nums">
               {currentIndex + 1} of {totalSteps}
             </span>
 
@@ -450,8 +450,8 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
                     aria-current={isActive ? 'step' : undefined}
                     className={`h-2 rounded-full transition-all cursor-pointer ${
                       isActive
-                        ? 'w-5 bg-[#18181B]'
-                        : 'w-2 bg-[#E6E5E0] hover:bg-[#9CA3AF]'
+                        ? 'w-5 bg-[#18181B] dark:bg-emerald-500'
+                        : 'w-2 bg-[#E6E5E0] dark:bg-slate-700 hover:bg-[#9CA3AF] dark:hover:bg-slate-500'
                     }`}
                   />
                 );
@@ -463,7 +463,7 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
             type="button"
             onClick={onClose}
             aria-label="Close tutorial"
-            className="p-1 rounded-lg text-[#6B7280] hover:text-[#18181B] hover:bg-[#F7F7F5] transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-100 hover:bg-[#F7F7F5] dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -473,29 +473,29 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
         <div className="space-y-1">
           <h2
             id="prism-tutorial-title"
-            className="text-base font-semibold text-[#18181B] tracking-tight"
+            className="text-base font-semibold text-[#18181B] dark:text-slate-100 tracking-tight"
           >
             {step.title}
           </h2>
-          <p className="text-xs leading-relaxed text-[#4B5563]">{step.subtitle}</p>
+          <p className="text-xs leading-relaxed text-[#4B5563] dark:text-slate-300">{step.subtitle}</p>
         </div>
 
         {/* Step 1: Compact on-device AI status pill */}
         {step.id === 'WORKSPACE_INPUT' && (
           <div className="flex items-center">
             {isCheckingCapability && !capabilityReport ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F7F7F5] text-[#4B5563] border border-[#E6E5E0]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F7F7F5] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 border border-[#E6E5E0] dark:border-slate-700">
                 <RefreshCw className="w-3 h-3 animate-spin" />
                 <span>Checking on-device Gemini Nano...</span>
               </span>
             ) : isNanoAvailable ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#ECFDF5] dark:bg-emerald-950/50 text-[#15803D] dark:text-emerald-400 border border-[#A7F3D0] dark:border-emerald-800/70">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-emerald-400" />
                 <span>Gemini Nano Active</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFFBEB] dark:bg-amber-950/50 text-[#92400E] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-800/70">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] dark:bg-amber-400" />
                 <span>Nano Not Enabled • Auto-Hybrid Ready</span>
               </span>
             )}
@@ -504,11 +504,11 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
 
         {/* Step 2: Prominent live On-Device AI (Gemini Nano) Check card */}
         {step.id === 'EXECUTION_MODES' && (
-          <div className="rounded-xl border border-[#E6E5E0] bg-[#FAFAFA] p-3 space-y-2">
+          <div className="rounded-xl border border-[#E6E5E0] dark:border-slate-800 bg-[#FAFAFA] dark:bg-slate-950/80 p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5 text-[#18181B]" />
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#18181B]">
+                <Cpu className="w-3.5 h-3.5 text-[#18181B] dark:text-slate-200" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#18181B] dark:text-slate-100">
                   On-Device AI (Gemini Nano) Check
                 </span>
               </div>
@@ -517,7 +517,7 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
                 type="button"
                 onClick={() => void runCapabilityCheck()}
                 disabled={isCheckingCapability}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#E6E5E0] bg-white hover:bg-[#F7F7F5] text-[11px] font-medium text-[#18181B] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#E6E5E0] dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-[#F7F7F5] dark:hover:bg-slate-800 text-[11px] font-medium text-[#18181B] dark:text-slate-100 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <RefreshCw className={`w-3 h-3 ${isCheckingCapability ? 'animate-spin' : ''}`} />
                 <span>Re-check</span>
@@ -525,24 +525,24 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
             </div>
 
             {isCheckingCapability && !capabilityReport ? (
-              <p className="text-xs text-[#4B5563]">Checking whether your browser supports on-device Gemini Nano...</p>
+              <p className="text-xs text-[#4B5563] dark:text-slate-300">Checking whether your browser supports on-device Gemini Nano...</p>
             ) : isNanoAvailable ? (
               <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#ECFDF5] dark:bg-emerald-950/50 text-[#15803D] dark:text-emerald-400 border border-[#A7F3D0] dark:border-emerald-800/70">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-emerald-400" />
                   <span>Gemini Nano Active</span>
                 </span>
-                <p className="text-xs leading-relaxed text-[#14532D]">
+                <p className="text-xs leading-relaxed text-[#14532D] dark:text-emerald-300">
                   On-device AI is ready on this browser for zero-network local processing—your files never need to leave your computer.
                 </p>
               </div>
             ) : (
               <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FFFBEB] dark:bg-amber-950/50 text-[#92400E] dark:text-amber-400 border border-[#FDE68A] dark:border-amber-800/70">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] dark:bg-amber-400" />
                   <span>Nano Not Enabled • Auto-Hybrid Ready</span>
                 </span>
-                <p className="text-xs leading-relaxed text-[#4B5563]">
+                <p className="text-xs leading-relaxed text-[#4B5563] dark:text-slate-300">
                   No worries—PRISM-OS still hides all your personal info locally first and automatically uses anonymized Cloud AI when needed.
                 </p>
 
@@ -552,7 +552,7 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
                       type="button"
                       onClick={() => setShowEnablementHint((prev) => !prev)}
                       aria-expanded={showEnablementHint}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#18181B] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#18181B] dark:text-slate-200 hover:underline cursor-pointer"
                     >
                       <span>How to enable Nano in Chrome</span>
                       <ChevronDown
@@ -563,7 +563,7 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
                     </button>
 
                     {showEnablementHint && (
-                      <p className="mt-1.5 rounded-lg bg-white border border-[#E6E5E0] p-2 text-[11px] leading-relaxed text-[#4B5563] break-words">
+                      <p className="mt-1.5 rounded-lg bg-white dark:bg-slate-950 border border-[#E6E5E0] dark:border-slate-800 p-2 text-[11px] leading-relaxed text-[#4B5563] dark:text-slate-300 break-words">
                         {capabilityReport.enablementHint}
                       </p>
                     )}
@@ -575,26 +575,26 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
         )}
 
         {/* "What Stays On-Device" emerald privacy callout */}
-        <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-3 flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+        <div className="rounded-xl bg-[#ECFDF5] dark:bg-emerald-950/50 border border-[#A7F3D0] dark:border-emerald-800/70 p-3 flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#15803D] dark:text-emerald-400 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#15803D] dark:text-emerald-400">
               What Stays On-Device
             </div>
-            <p className="text-xs leading-relaxed text-[#14532D]">
+            <p className="text-xs leading-relaxed text-[#14532D] dark:text-emerald-200">
               {step.privacyGuarantee}
             </p>
           </div>
         </div>
 
         {/* "Try It" action hint box */}
-        <div className="rounded-xl bg-[#F7F7F5] border border-[#E6E5E0] p-3 flex items-start gap-2.5">
-          <Lightbulb className="w-4 h-4 text-[#18181B] shrink-0 mt-0.5" />
+        <div className="rounded-xl bg-[#F7F7F5] dark:bg-slate-950/80 border border-[#E6E5E0] dark:border-slate-800 p-3 flex items-start gap-2.5">
+          <Lightbulb className="w-4 h-4 text-[#18181B] dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#18181B]">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#18181B] dark:text-slate-100">
               Try It
             </div>
-            <p className="text-xs leading-relaxed text-[#4B5563]">
+            <p className="text-xs leading-relaxed text-[#4B5563] dark:text-slate-300">
               {step.actionHint}
             </p>
 
@@ -602,9 +602,9 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
               <button
                 type="button"
                 onClick={onLoadDemoSample}
-                className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#E6E5E0] hover:border-[#18181B] text-xs font-medium text-[#18181B] shadow-xs transition-colors cursor-pointer"
+                className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-700 hover:border-[#18181B] dark:hover:border-slate-500 text-xs font-medium text-[#18181B] dark:text-slate-100 shadow-xs transition-colors cursor-pointer"
               >
-                <FileText className="w-3.5 h-3.5 text-[#15803D]" />
+                <FileText className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400" />
                 <span>Try Sample Note</span>
               </button>
             )}
@@ -612,11 +612,11 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
         </div>
 
         {/* Footer Controls: Skip, Back, Next / Done */}
-        <div className="flex items-center justify-between pt-1 border-t border-[#E6E5E0]">
+        <div className="flex items-center justify-between pt-1 border-t border-[#E6E5E0] dark:border-slate-800">
           <button
             type="button"
             onClick={onComplete}
-            className="text-xs font-medium text-[#6B7280] hover:text-[#18181B] transition-colors cursor-pointer"
+            className="text-xs font-medium text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-100 transition-colors cursor-pointer"
           >
             Skip
           </button>
@@ -628,8 +628,8 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
               disabled={isFirstStep}
               className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
                 isFirstStep
-                  ? 'border-[#E6E5E0] text-[#9CA3AF] bg-[#F7F7F5] cursor-not-allowed'
-                  : 'border-[#E6E5E0] text-[#18181B] bg-white hover:bg-[#F7F7F5] cursor-pointer'
+                  ? 'border-[#E6E5E0] dark:border-slate-800 text-[#9CA3AF] dark:text-slate-500 bg-[#F7F7F5] dark:bg-slate-950/50 cursor-not-allowed'
+                  : 'border-[#E6E5E0] dark:border-slate-700 text-[#18181B] dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-[#F7F7F5] dark:hover:bg-slate-800 cursor-pointer'
               }`}
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -639,11 +639,11 @@ export const InteractiveTutorialOverlay: React.FC<InteractiveTutorialOverlayProp
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
             >
               {isLastStep ? (
                 <>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80] dark:text-white" />
                   <span>Done</span>
                 </>
               ) : (

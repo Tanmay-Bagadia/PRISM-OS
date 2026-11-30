@@ -43,7 +43,7 @@ function renderInlineFormatting(line: string, keyPrefix: string): React.ReactNod
   return tokens.map((token, idx) => {
     if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
       return (
-        <strong key={`${keyPrefix}_${idx}`} className="font-semibold text-[#18181B]">
+        <strong key={`${keyPrefix}_${idx}`} className="font-semibold text-[#18181B] dark:text-slate-100">
           {token.slice(2, -2)}
         </strong>
       );
@@ -52,7 +52,7 @@ function renderInlineFormatting(line: string, keyPrefix: string): React.ReactNod
       return (
         <code
           key={`${keyPrefix}_${idx}`}
-          className="px-1.5 py-0.5 rounded bg-[#F7F7F5] border border-[#E6E5E0] font-mono text-[11px] text-[#18181B]"
+          className="px-1.5 py-0.5 rounded bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#E6E5E0] dark:border-slate-700 font-mono text-[11px] text-[#18181B] dark:text-slate-100"
         >
           {token.slice(1, -1)}
         </code>
@@ -117,7 +117,7 @@ function renderFormattedMessage(content: string, isUser: boolean): React.ReactNo
     const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
     if (headingMatch && headingMatch[1]) {
       nodes.push(
-        <p key={`h_${idx}`} className="font-semibold text-[#18181B] mt-2 first:mt-0">
+        <p key={`h_${idx}`} className="font-semibold text-[#18181B] dark:text-slate-100 mt-2 first:mt-0">
           {renderInlineFormatting(headingMatch[1], `h_${idx}`)}
         </p>
       );
@@ -159,38 +159,38 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
   return (
     <section
       aria-label="Ask PRISM Conversational Workspace"
-      className="bg-[#FFFFFF] rounded-2xl p-5 sm:p-6 border border-[#E6E5E0] shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] mb-8"
+      className="bg-[#FFFFFF] dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-[#E6E5E0] dark:border-slate-800 shadow-[0_1px_2px_0_rgba(24,24,27,0.03)] mb-8"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E6E5E0]">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E6E5E0] dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <MessageSquare className="w-4 h-4 text-[#15803D]" />
-            <h3 className="text-base sm:text-lg font-semibold text-[#18181B] tracking-tight">
+            <MessageSquare className="w-4 h-4 text-[#15803D] dark:text-emerald-400" />
+            <h3 className="text-base sm:text-lg font-semibold text-[#18181B] dark:text-slate-100 tracking-tight">
               Ask PRISM
             </h3>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] dark:bg-emerald-950/50 text-[#15803D] dark:text-emerald-400 border border-[#A7F3D0] dark:border-emerald-800/70">
               <ShieldCheck className="w-3 h-3" />
               Grounded Follow-Up
             </span>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-[#6B7280] dark:text-slate-400">
             Ask follow-up questions grounded in your local record, blueprint, and report.
           </p>
         </div>
       </div>
 
       {/* Quick-Ask Chips */}
-      <div className="flex flex-wrap gap-2 py-3.5 border-b border-[#F0EFEA]">
+      <div className="flex flex-wrap gap-2 py-3.5 border-b border-[#F0EFEA] dark:border-slate-800">
         {QUICK_ASK_CHIPS.map((chip) => (
           <button
             key={chip}
             type="button"
             disabled={isBlocked}
             onClick={() => void submitQuestion(chip)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#F7F7F5] text-[#18181B] border border-[#E6E5E0] hover:border-[#15803D] hover:bg-[#ECFDF5] hover:text-[#15803D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer text-left"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#F7F7F5] dark:bg-slate-800/70 text-[#18181B] dark:text-slate-200 border border-[#E6E5E0] dark:border-slate-700 hover:border-[#15803D] dark:hover:border-emerald-700 hover:bg-[#ECFDF5] dark:hover:bg-emerald-950/50 hover:text-[#15803D] dark:hover:text-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer text-left"
           >
-            <Sparkles className="w-3 h-3 text-[#15803D] shrink-0" />
+            <Sparkles className="w-3 h-3 text-[#15803D] dark:text-emerald-400 shrink-0" />
             <span>{chip}</span>
           </button>
         ))}
@@ -200,12 +200,12 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
       <div className="py-4 space-y-3 max-h-96 overflow-y-auto">
         {messages.length === 0 ? (
           <div className="py-8 text-center space-y-1.5">
-            <p className="text-sm font-medium text-[#18181B]">
+            <p className="text-sm font-medium text-[#18181B] dark:text-slate-100">
               {disabled
                 ? 'Run an analysis to unlock grounded follow-up Q&A'
                 : 'No follow-up questions yet'}
             </p>
-            <p className="text-xs text-[#6B7280] max-w-md mx-auto">
+            <p className="text-xs text-[#6B7280] dark:text-slate-400 max-w-md mx-auto">
               Select a quick-ask chip above or ask your own question. Vault and offline modes stay strictly on-device (0 B egress).
             </p>
           </div>
@@ -222,19 +222,19 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
                 <div
                   className={`max-w-[92%] sm:max-w-[85%] rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed border ${
                     isUser
-                      ? 'bg-[#18181B] text-white border-[#18181B]'
-                      : 'bg-[#FFFFFF] text-[#18181B] border-[#E6E5E0]'
+                      ? 'bg-[#18181B] dark:bg-emerald-600 text-white border-[#18181B] dark:border-emerald-500'
+                      : 'bg-[#FFFFFF] dark:bg-slate-950/80 text-[#18181B] dark:text-slate-100 border-[#E6E5E0] dark:border-slate-800'
                   }`}
                 >
                   {!isUser && (
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       {isCloud ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EFF6FF] dark:bg-blue-950/50 text-[#1D4ED8] dark:text-blue-400 border border-[#BFDBFE] dark:border-blue-800/70">
                           <Cloud className="w-3 h-3" />
                           IN_CLOUD ({msg.bytesSentToCloud} B)
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#ECFDF5] dark:bg-emerald-950/50 text-[#15803D] dark:text-emerald-400 border border-[#A7F3D0] dark:border-emerald-800/70">
                           <ShieldCheck className="w-3 h-3" />
                           ON_DEVICE (0 B)
                         </span>
@@ -245,14 +245,14 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
                   {renderFormattedMessage(msg.content, isUser)}
 
                   {!isUser && msg.groundedCitations.length > 0 && (
-                    <div className="mt-3 pt-2.5 border-t border-[#F0EFEA] flex flex-wrap gap-1.5">
+                    <div className="mt-3 pt-2.5 border-t border-[#F0EFEA] dark:border-slate-800 flex flex-wrap gap-1.5">
                       {msg.groundedCitations.map((citation, idx) => (
                         <span
                           key={`${msg.id}_cit_${idx}`}
                           title={citation}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F7F7F5] border border-[#E6E5E0] text-[#4B5563] text-[11px] max-w-full"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F7F7F5] dark:bg-slate-800/70 border border-[#E6E5E0] dark:border-slate-700 text-[#4B5563] dark:text-slate-300 text-[11px] max-w-full"
                         >
-                          <FileText className="w-3 h-3 text-[#15803D] shrink-0" />
+                          <FileText className="w-3 h-3 text-[#15803D] dark:text-emerald-400 shrink-0" />
                           <span className="truncate max-w-[260px] sm:max-w-[360px]">
                             {citation}
                           </span>
@@ -267,8 +267,8 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
         )}
 
         {isAsking && (
-          <div className="flex items-center gap-2 text-xs text-[#6B7280] px-1">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#15803D]" />
+          <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-slate-400 px-1">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#15803D] dark:text-emerald-400" />
             <span>Synthesizing grounded response...</span>
           </div>
         )}
@@ -277,7 +277,7 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
       {/* Form Submit */}
       <form
         onSubmit={handleSubmit}
-        className="pt-3 border-t border-[#E6E5E0] flex flex-col sm:flex-row gap-2"
+        className="pt-3 border-t border-[#E6E5E0] dark:border-slate-800 flex flex-col sm:flex-row gap-2"
       >
         <input
           id="prism-ask-followup-input"
@@ -292,12 +292,12 @@ export const AskPrismPanel: React.FC<AskPrismPanelProps> = ({
               ? 'Run an analysis first to ask follow-up questions...'
               : 'Ask a grounded follow-up question...'
           }
-          className="flex-1 px-3.5 py-2 rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] text-sm text-[#18181B] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#15803D] focus:border-transparent disabled:bg-[#F7F7F5] disabled:cursor-not-allowed"
+          className="flex-1 px-3.5 py-2 rounded-xl border border-[#E6E5E0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-950 text-sm text-[#18181B] dark:text-slate-100 placeholder:text-[#9CA3AF] dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#15803D] dark:focus:ring-emerald-500 focus:border-transparent disabled:bg-[#F7F7F5] dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
         />
         <button
           type="submit"
           disabled={isBlocked || !question.trim()}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#18181B] hover:bg-[#15803D] text-white text-xs sm:text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#18181B] dark:bg-emerald-600 hover:bg-[#15803D] dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
         >
           {isAsking ? (
             <Loader2 className="w-4 h-4 animate-spin" />

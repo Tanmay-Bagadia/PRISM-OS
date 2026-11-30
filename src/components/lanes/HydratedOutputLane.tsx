@@ -266,21 +266,21 @@ export const HydratedOutputLane: React.FC<HydratedOutputLaneProps> = ({
   };
 
   return (
-    <div className="flex flex-col bg-[#141720] border border-white/[0.07] rounded-2xl p-6 md:p-8 shadow-xl shadow-black/30 space-y-6">
+    <div className="flex flex-col bg-[#141720] dark:bg-slate-900 border border-white/[0.07] dark:border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl shadow-black/30 space-y-6">
       {/* Step 2 Header & Action Toolbar */}
-      <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between pb-4 border-b border-white/[0.06] dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-sky-400" />
             <span className="text-xs font-mono font-semibold text-sky-400 tracking-wider uppercase">
               Step 2
             </span>
-            <span className="text-zinc-600">•</span>
-            <h2 className="text-sm font-semibold tracking-tight text-white">
+            <span className="text-zinc-600 dark:text-slate-600">•</span>
+            <h2 className="text-sm font-semibold tracking-tight text-white dark:text-slate-100">
               Grounded Local Brief
             </h2>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-xs text-zinc-400 dark:text-slate-400 mt-1">
             Personalized cognitive synthesis grounded locally with zero raw cloud exposure.
           </p>
         </div>
@@ -290,7 +290,7 @@ export const HydratedOutputLane: React.FC<HydratedOutputLaneProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.07] transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 dark:text-slate-300 bg-white/[0.03] dark:bg-slate-800/70 hover:bg-white/[0.07] dark:hover:bg-slate-800 border border-white/[0.07] dark:border-slate-700 transition-all"
               title="Copy markdown brief"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -298,7 +298,7 @@ export const HydratedOutputLane: React.FC<HydratedOutputLaneProps> = ({
             </button>
             <button
               onClick={handleDownload}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.07] transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 dark:text-slate-300 bg-white/[0.03] dark:bg-slate-800/70 hover:bg-white/[0.07] dark:hover:bg-slate-800 border border-white/[0.07] dark:border-slate-700 transition-all"
               title="Export as markdown file"
             >
               <Download className="w-3.5 h-3.5" />
@@ -312,43 +312,43 @@ export const HydratedOutputLane: React.FC<HydratedOutputLaneProps> = ({
       {hydratedReport ? (
         <div className="space-y-6">
           {/* Subtle Trust Pill */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[#0c0e14] border border-emerald-500/20 text-xs font-mono">
-            <div className="flex flex-wrap items-center gap-2 text-zinc-300">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[#0c0e14] dark:bg-slate-950 border border-emerald-500/20 dark:border-emerald-800/70 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-2 text-zinc-300 dark:text-slate-300">
               <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 <span>Zero Cloud Bytes</span>
               </span>
-              <span className="text-zinc-600">•</span>
-              <span className="text-zinc-400">
-                Local Distill (Nano) <ArrowRight className="inline w-3 h-3 text-zinc-600 mx-0.5" /> Blind Blueprint <ArrowRight className="inline w-3 h-3 text-zinc-600 mx-0.5" /> Local Grounding
+              <span className="text-zinc-600 dark:text-slate-600">•</span>
+              <span className="text-zinc-400 dark:text-slate-400">
+                Local Distill (Nano) <ArrowRight className="inline w-3 h-3 text-zinc-600 dark:text-slate-500 mx-0.5" /> Blind Blueprint <ArrowRight className="inline w-3 h-3 text-zinc-600 dark:text-slate-500 mx-0.5" /> Local Grounding
               </span>
             </div>
 
             {onOpenWireDrawer && (
               <button
                 onClick={onOpenWireDrawer}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium text-sky-300 bg-sky-950/40 hover:bg-sky-950/70 border border-sky-500/30 transition-all shrink-0 self-start sm:self-auto"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium text-sky-300 dark:text-blue-400 bg-sky-950/40 dark:bg-blue-950/50 hover:bg-sky-950/70 dark:hover:bg-blue-900/60 border border-sky-500/30 dark:border-blue-800/70 transition-all shrink-0 self-start sm:self-auto"
                 title="Inspect sanitized JSON graph & blueprint steps"
               >
-                <Radio className="w-3.5 h-3.5 text-sky-400" />
+                <Radio className="w-3.5 h-3.5 text-sky-400 dark:text-blue-400" />
                 <span>Inspect Privacy Wire</span>
               </button>
             )}
           </div>
 
           {/* Rendered Brief */}
-          <div className="prose prose-invert max-w-none text-zinc-200">
+          <div className="prose prose-invert max-w-none text-zinc-200 dark:text-slate-200">
             {renderMarkdown(hydratedReport)}
           </div>
 
           {/* Inline Offline Follow-Up Query Bar */}
-          <div className="pt-4 border-t border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-xs text-zinc-400 font-mono">
-              <span className="flex items-center gap-1.5 font-medium text-zinc-200">
+          <div className="pt-4 border-t border-white/[0.06] dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between text-xs text-zinc-400 dark:text-slate-400 font-mono">
+              <span className="flex items-center gap-1.5 font-medium text-zinc-200 dark:text-slate-200">
                 <Zap className="w-3.5 h-3.5 text-amber-400" />
                 <span>Offline Follow-Up Query</span>
               </span>
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-[11px] text-zinc-500 dark:text-slate-500">
                 {stage2Telemetry?.cacheStatus === 'hit'
                   ? `⚡ ${stage2Telemetry.latencyMs}ms Firestore Cache Hit`
                   : stage3Telemetry?.latencyMs
@@ -363,7 +363,7 @@ export const HydratedOutputLane: React.FC<HydratedOutputLaneProps> = ({
                 value={followUpQuestion}
                 onChange={(e) => setFollowUpQuestion(e.target.value)}
                 placeholder="Ask an instant follow-up query in offline air-gap mode..."
-                className="flex-1 px-3.5 py-2 rounded-xl bg-[#0c0e14] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500/50 transition-colors font-mono"
+                className="flex-1 px-3.5 py-2 rounded-xl bg-[#0c0e14] dark:bg-slate-950 border border-white/[0.08] dark:border-slate-700 text-xs text-zinc-100 dark:text-slate-100 placeholder:text-zinc-600 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50 transition-colors font-mono"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !isRunning) {
                     onFollowUpOffline(followUpQuestion);
@@ -375,8 +375,8 @@ export const HydratedOutputLane: React.FC<HydratedOutputLaneProps> = ({
                 disabled={isRunning}
                 className={`flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 ${
                   isOfflineMode
-                    ? 'bg-amber-950/80 text-amber-300 border border-amber-500/40 glow-amber'
-                    : 'bg-white/[0.04] hover:bg-amber-950/50 text-amber-300 border border-amber-500/30'
+                    ? 'bg-amber-950/80 text-amber-300 dark:text-amber-400 border border-amber-500/40 dark:border-amber-800/70 glow-amber'
+                    : 'bg-white/[0.04] dark:bg-slate-800/70 hover:bg-amber-950/50 text-amber-300 dark:text-amber-400 border border-amber-500/30 dark:border-amber-800/70'
                 }`}
               >
                 <WifiOff className="w-3.5 h-3.5 text-amber-400" />
@@ -387,7 +387,7 @@ export const HydratedOutputLane: React.FC<HydratedOutputLaneProps> = ({
         </div>
       ) : (
         /* Empty / Welcome State */
-        <div className="py-16 px-6 rounded-xl border border-dashed border-white/[0.07] bg-[#0c0e14]/50 flex flex-col items-center justify-center text-center space-y-3">
+        <div className="py-16 px-6 rounded-xl border border-dashed border-white/[0.07] dark:border-slate-700 bg-[#0c0e14]/50 dark:bg-slate-950/80 flex flex-col items-center justify-center text-center space-y-3">
           {isRunning ? (
             <div className="flex flex-col items-center gap-3">
               <div className="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
@@ -401,15 +401,15 @@ export const HydratedOutputLane: React.FC<HydratedOutputLaneProps> = ({
             </div>
           ) : (
             <>
-              <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-                <FileText className="w-5 h-5 text-zinc-500" />
+              <div className="w-10 h-10 rounded-xl bg-white/[0.03] dark:bg-slate-900 border border-white/[0.06] dark:border-slate-800 flex items-center justify-center">
+                <FileText className="w-5 h-5 text-zinc-500 dark:text-slate-400" />
               </div>
-              <h3 className="text-sm font-semibold text-zinc-200">
+              <h3 className="text-sm font-semibold text-zinc-200 dark:text-slate-200">
                 Awaiting Private Analysis
               </h3>
-              <p className="text-xs text-zinc-500 max-w-md leading-relaxed">
+              <p className="text-xs text-zinc-500 dark:text-slate-400 max-w-md leading-relaxed">
                 Review your confidential file and directives in Step 1, then click{' '}
-                <strong className="text-zinc-300">Analyze Privately</strong>. PRISM will distill an anonymized topology, formulate a blind blueprint, and hydrate the answer locally.
+                <strong className="text-zinc-300 dark:text-slate-200">Analyze Privately</strong>. PRISM will distill an anonymized topology, formulate a blind blueprint, and hydrate the answer locally.
               </p>
             </>
           )}

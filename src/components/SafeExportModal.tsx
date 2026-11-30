@@ -251,24 +251,24 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#18181B]/30 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-[#18181B]/30 dark:bg-black/70 backdrop-blur-[2px] transition-opacity"
         aria-hidden="true"
       />
 
       <div
         ref={modalRef}
-        className="relative z-10 w-full max-w-3xl max-h-[90vh] bg-[#FFFFFF] rounded-2xl border border-[#E6E5E0] shadow-[0_20px_50px_rgba(24,24,27,0.14)] flex flex-col overflow-hidden"
+        className="relative z-10 w-full max-w-3xl max-h-[90vh] bg-[#FFFFFF] dark:bg-slate-900 rounded-2xl border border-[#E6E5E0] dark:border-slate-800 shadow-[0_20px_50px_rgba(24,24,27,0.14)] dark:shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#E6E5E0] flex items-center justify-between gap-3 bg-[#FFFFFF] shrink-0">
+        <div className="px-5 py-4 border-b border-[#E6E5E0] dark:border-slate-800 flex items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-slate-900 shrink-0">
           <div className="flex items-center gap-3">
             <div
               className={`w-9 h-9 rounded-xl border flex items-center justify-center ${
                 isMasked
                   ? validation.valid
-                    ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-                    : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
-                  : 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                    ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D] dark:bg-emerald-950/50 dark:border-emerald-800/70 dark:text-emerald-400'
+                    : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C] dark:bg-red-950/50 dark:border-red-800/70 dark:text-red-400'
+                  : 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309] dark:bg-amber-950/50 dark:border-amber-800/70 dark:text-amber-400'
               }`}
             >
               {isMasked ? (
@@ -278,10 +278,10 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
               )}
             </div>
             <div>
-              <h2 id="safe-export-title" className="text-sm sm:text-base font-semibold text-[#18181B] tracking-tight">
+              <h2 id="safe-export-title" className="text-sm sm:text-base font-semibold text-[#18181B] dark:text-slate-100 tracking-tight">
                 Safe-to-Share Export
               </h2>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-[#6B7280] dark:text-slate-400">
                 Inspect and validate the exact plain-text brief before sharing or downloading.
               </p>
             </div>
@@ -291,7 +291,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#71717A] hover:text-[#18181B] hover:bg-[#F7F7F5] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#71717A] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-100 hover:bg-[#F7F7F5] dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Close Safe Export modal"
           >
             <X className="w-4 h-4" />
@@ -301,9 +301,9 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
         {/* Scrollable Middle Region (Mode + Status + Preview) */}
         <div className="flex-1 overflow-y-auto flex flex-col">
           {/* Mode Switcher & Validation Status */}
-          <div className="px-5 py-3.5 bg-[#F7F7F5] border-b border-[#E6E5E0] space-y-2.5">
+          <div className="px-5 py-3.5 bg-[#F7F7F5] dark:bg-slate-950/80 border-b border-[#E6E5E0] dark:border-slate-800 space-y-2.5">
             <div
-              className="inline-grid grid-cols-2 p-1 rounded-xl bg-[#FFFFFF] border border-[#E6E5E0] w-full sm:w-auto"
+              className="inline-grid grid-cols-2 p-1 rounded-xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-700 w-full sm:w-auto"
               role="group"
               aria-label="Export privacy mode"
             >
@@ -313,8 +313,8 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
                 onClick={() => handleModeSwitch('MASKED_SAFE')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   isMasked
-                    ? 'bg-[#18181B] text-[#FFFFFF]'
-                    : 'text-[#6B7280] hover:text-[#18181B]'
+                    ? 'bg-[#18181B] dark:bg-slate-800 text-[#FFFFFF] dark:text-slate-100'
+                    : 'text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-200'
                 }`}
               >
                 <ShieldCheck className={`w-3.5 h-3.5 ${isMasked ? 'text-[#4ADE80]' : ''}`} />
@@ -327,8 +327,8 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
                 onClick={() => handleModeSwitch('UNMASKED_LOCAL')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   !isMasked
-                    ? 'bg-[#18181B] text-[#FFFFFF]'
-                    : 'text-[#6B7280] hover:text-[#18181B]'
+                    ? 'bg-[#18181B] dark:bg-slate-800 text-[#FFFFFF] dark:text-slate-100'
+                    : 'text-[#6B7280] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-slate-200'
                 }`}
               >
                 <Lock className={`w-3.5 h-3.5 ${!isMasked ? 'text-[#FBBF24]' : ''}`} />
@@ -339,7 +339,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
             {isIncomplete && (
               <div
                 role="alert"
-                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs font-medium"
+                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] dark:bg-amber-950/50 dark:border-amber-800/70 dark:text-amber-400 text-xs font-medium"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>
@@ -351,7 +351,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
             )}
 
             {!isIncomplete && isMasked && validation.valid && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#15803D] text-xs font-medium">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#15803D] dark:bg-emerald-950/50 dark:border-emerald-800/70 dark:text-emerald-400 text-xs font-medium">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span className="tabular-nums">
                   {payload.maskedEntityCount} sensitive items masked • Local privacy check passed
@@ -362,7 +362,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
             {!isIncomplete && isMasked && !validation.valid && (
               <div
                 role="alert"
-                className="px-3 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs space-y-1"
+                className="px-3 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] dark:bg-red-950/50 dark:border-red-800/70 dark:text-red-400 text-xs space-y-1"
               >
                 <div className="flex items-center gap-2 font-semibold">
                   <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -378,17 +378,17 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
 
             {!isIncomplete && !isMasked && (
               <div className="space-y-2">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs font-medium">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] dark:bg-amber-950/50 dark:border-amber-800/70 dark:text-amber-400 text-xs font-medium">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>Contains raw local names &amp; figures • External apps receive the full text</span>
                 </div>
 
-                <label className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#FDE68A] text-xs text-[#18181B] cursor-pointer select-none">
+                <label className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#FDE68A] dark:border-amber-800/70 text-xs text-[#18181B] dark:text-slate-200 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={unmaskedConfirmed}
                     onChange={(e) => setUnmaskedConfirmed(e.target.checked)}
-                    className="mt-0.5 rounded border-[#D4D4D8] accent-[#18181B] cursor-pointer"
+                    className="mt-0.5 rounded border-[#D4D4D8] dark:border-slate-600 accent-[#18181B] dark:accent-emerald-500 cursor-pointer"
                   />
                   <span>
                     I confirm this unmasked brief contains sensitive local data and I am exporting or sharing
@@ -399,8 +399,8 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
             )}
 
             {!isIncomplete && isAnyUrlOversized && validation.valid && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E6E5E0] text-[#52525B] text-[11px]">
-                <AlertTriangle className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E6E5E0] dark:border-slate-800 text-[#52525B] dark:text-slate-300 text-[11px]">
+                <AlertTriangle className="w-3.5 h-3.5 text-[#B45309] dark:text-amber-400 shrink-0" />
                 <span>
                   Report exceeds browser URL limits: Gmail/WhatsApp links carry only a short notice. Use Copy Text or Download (.md / .txt) for the full report.
                 </span>
@@ -410,7 +410,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
             {actionError && (
               <div
                 role="alert"
-                className="px-3 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs"
+                className="px-3 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] dark:bg-red-950/50 dark:border-red-800/70 dark:text-red-400 text-xs"
               >
                 {actionError}
               </div>
@@ -419,7 +419,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
             {lastReceipt && (
               <div
                 aria-live="polite"
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#15803D] text-[11px] font-medium"
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#15803D] dark:bg-emerald-950/50 dark:border-emerald-800/70 dark:text-emerald-400 text-[11px] font-medium"
               >
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -428,30 +428,30 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
                   </span>
                 </div>
                 {lastReceipt.truncatedForUrl && (
-                  <span className="font-mono text-[10px] text-[#B45309]">URL truncated; full text copied</span>
+                  <span className="font-mono text-[10px] text-[#B45309] dark:text-amber-400">URL truncated; full text copied</span>
                 )}
               </div>
             )}
           </div>
 
           {/* Live Preview Pane */}
-          <div className="p-5 bg-[#F7F7F5] flex-1">
-            <div className="bg-[#FFFFFF] rounded-xl border border-[#E6E5E0] overflow-hidden">
-              <div className="px-4 py-2.5 bg-[#FFFFFF] border-b border-[#E6E5E0] flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono font-semibold text-[#18181B] uppercase tracking-wider">
+          <div className="p-5 bg-[#F7F7F5] dark:bg-slate-950/80 flex-1">
+            <div className="bg-[#FFFFFF] dark:bg-slate-900 rounded-xl border border-[#E6E5E0] dark:border-slate-800 overflow-hidden">
+              <div className="px-4 py-2.5 bg-[#FFFFFF] dark:bg-slate-900 border-b border-[#E6E5E0] dark:border-slate-800 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-mono font-semibold text-[#18181B] dark:text-slate-100 uppercase tracking-wider">
                   Live Plain-Text Preview
                 </span>
-                <span className="text-[11px] font-mono text-[#6B7280] tabular-nums">
+                <span className="text-[11px] font-mono text-[#6B7280] dark:text-slate-400 tabular-nums">
                   {payload.characterCount.toLocaleString()} chars
                 </span>
               </div>
 
-              <div className="px-4 py-2.5 bg-[#F7F7F5]/70 border-b border-[#E6E5E0] text-xs">
-                <span className="font-mono text-[#6B7280] mr-2">Subject:</span>
-                <span className="font-semibold text-[#18181B]">{payload.subject}</span>
+              <div className="px-4 py-2.5 bg-[#F7F7F5]/70 dark:bg-slate-950/60 border-b border-[#E6E5E0] dark:border-slate-800 text-xs">
+                <span className="font-mono text-[#6B7280] dark:text-slate-400 mr-2">Subject:</span>
+                <span className="font-semibold text-[#18181B] dark:text-slate-100">{payload.subject}</span>
               </div>
 
-              <pre className="p-4 font-mono text-xs leading-relaxed text-[#18181B] whitespace-pre-wrap max-h-[340px] overflow-y-auto selection:bg-[#ECFDF5]">
+              <pre className="p-4 dark:bg-slate-950 font-mono text-xs leading-relaxed text-[#18181B] dark:text-slate-200 whitespace-pre-wrap max-h-[340px] overflow-y-auto selection:bg-[#ECFDF5] dark:selection:bg-emerald-950/70">
                 {isIncomplete
                   ? 'Waiting for completed report...'
                   : isMasked && !validation.valid
@@ -463,7 +463,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
         </div>
 
         {/* One-Click Action Buttons Footer */}
-        <div className="px-5 py-4 bg-[#FFFFFF] border-t border-[#E6E5E0] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div className="px-5 py-4 bg-[#FFFFFF] dark:bg-slate-900 border-t border-[#E6E5E0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -482,7 +482,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
                     : 'Copy full text & open Gmail compose'
                   : 'Complete validation and confirmation above to enable external sharing'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#27272A] dark:bg-slate-800 dark:hover:bg-slate-700 dark:border dark:border-slate-700 text-[#FFFFFF] dark:text-slate-100 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{payload.isGmailOversized ? 'Gmail (Copy + Notice)' : 'Send via Gmail'}</span>
@@ -506,7 +506,7 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
                     : 'Copy full text & open WhatsApp share'
                   : 'Complete validation and confirmation above to enable external sharing'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] text-[#FFFFFF] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-[#FFFFFF] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               <span>{payload.isWhatsappOversized ? 'WhatsApp (Copy + Notice)' : 'Send via WhatsApp'}</span>
@@ -519,12 +519,12 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
               type="button"
               onClick={() => void handleCopyText()}
               disabled={!canDownloadOrCopy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] hover:bg-[#F7F7F5] text-xs font-semibold text-[#18181B] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E5E0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-900 hover:bg-[#F7F7F5] dark:hover:bg-slate-800 text-xs font-semibold text-[#18181B] dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                <Check className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-[#6B7280]" />
+                <Copy className="w-3.5 h-3.5 text-[#6B7280] dark:text-slate-400" />
               )}
               <span>{copied ? 'Copied!' : 'Copy Text'}</span>
             </button>
@@ -533,9 +533,9 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
               type="button"
               onClick={() => handleDownload('md')}
               disabled={!canDownloadOrCopy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] hover:bg-[#F7F7F5] text-xs font-semibold text-[#18181B] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E5E0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-900 hover:bg-[#F7F7F5] dark:hover:bg-slate-800 text-xs font-semibold text-[#18181B] dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#6B7280]" />
+              <Download className="w-3.5 h-3.5 text-[#6B7280] dark:text-slate-400" />
               <span>.md</span>
             </button>
 
@@ -543,9 +543,9 @@ export const SafeExportModal: React.FC<SafeExportModalProps> = ({
               type="button"
               onClick={() => handleDownload('txt')}
               disabled={!canDownloadOrCopy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] hover:bg-[#F7F7F5] text-xs font-semibold text-[#18181B] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E5E0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-900 hover:bg-[#F7F7F5] dark:hover:bg-slate-800 text-xs font-semibold text-[#18181B] dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#6B7280]" />
+              <Download className="w-3.5 h-3.5 text-[#6B7280] dark:text-slate-400" />
               <span>.txt</span>
             </button>
           </div>

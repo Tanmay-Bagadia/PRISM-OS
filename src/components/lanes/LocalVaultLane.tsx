@@ -98,22 +98,22 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
     <div
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
-      className="flex flex-col bg-[#141720] border border-white/[0.07] rounded-2xl p-6 md:p-7 shadow-xl shadow-black/30 transition-all space-y-6"
+      className="flex flex-col bg-[#141720] dark:bg-slate-900 border border-white/[0.07] dark:border-slate-800 rounded-2xl p-6 md:p-7 shadow-xl shadow-black/30 transition-all space-y-6"
     >
       {/* Step 1 Header & File Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.06] dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
             <span className="text-xs font-mono font-semibold text-emerald-400 tracking-wider uppercase">
               Step 1
             </span>
-            <span className="text-zinc-600">•</span>
-            <h2 className="text-sm font-semibold tracking-tight text-white">
+            <span className="text-zinc-600 dark:text-slate-600">•</span>
+            <h2 className="text-sm font-semibold tracking-tight text-white dark:text-slate-100">
               Confidential Local Context
             </h2>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-xs text-zinc-400 dark:text-slate-400 mt-1">
             Private files remain encrypted in local memory. Zero bytes leave your browser.
           </p>
         </div>
@@ -128,11 +128,11 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
                 onClick={() => onSelectFile(file.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 border ${
                   isSelected
-                    ? 'bg-[#1a1f2c] text-white border-white/15 shadow-sm'
-                    : 'bg-white/[0.02] text-zinc-400 border-white/[0.05] hover:text-zinc-200 hover:bg-white/[0.04]'
+                    ? 'bg-[#1a1f2c] dark:bg-slate-800 text-white dark:text-slate-100 border-white/15 dark:border-slate-600 shadow-sm'
+                    : 'bg-white/[0.02] dark:bg-slate-950/60 text-zinc-400 dark:text-slate-400 border-white/[0.05] dark:border-slate-800 hover:text-zinc-200 dark:hover:text-slate-200 hover:bg-white/[0.04] dark:hover:bg-slate-800/70'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5 text-zinc-400" />
+                <FileText className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400" />
                 <span className="max-w-[130px] truncate">{file.name}</span>
               </button>
             );
@@ -147,7 +147,7 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
           />
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.02] hover:bg-white/[0.05] border border-dashed border-white/[0.1] transition-all shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 dark:text-slate-400 hover:text-white dark:hover:text-slate-100 bg-white/[0.02] dark:bg-slate-950/60 hover:bg-white/[0.05] dark:hover:bg-slate-800/70 border border-dashed border-white/[0.1] dark:border-slate-700 transition-all shrink-0"
             title="Upload confidential local file"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -160,13 +160,13 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
       {uploadError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-950/50 border border-rose-500/30 text-xs text-rose-300"
+          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-950/50 dark:bg-red-950/50 border border-rose-500/30 dark:border-red-800/70 text-xs text-rose-300 dark:text-red-400"
         >
           <span>{uploadError}</span>
           <button
             type="button"
             onClick={() => setUploadError(null)}
-            className="p-0.5 rounded hover:bg-rose-900/50 transition-colors"
+            className="p-0.5 rounded hover:bg-rose-900/50 dark:hover:bg-red-900/50 transition-colors"
             aria-label="Dismiss upload error"
           >
             <X className="w-3.5 h-3.5" />
@@ -176,25 +176,25 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
 
       {/* Editor Surface */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-zinc-400 font-mono">
-          <span className="flex items-center gap-1.5 text-zinc-300">
-            <Eye className="w-3.5 h-3.5 text-zinc-500" />
+        <div className="flex items-center justify-between text-xs text-zinc-400 dark:text-slate-400 font-mono">
+          <span className="flex items-center gap-1.5 text-zinc-300 dark:text-slate-300">
+            <Eye className="w-3.5 h-3.5 text-zinc-500 dark:text-slate-400" />
             <span>{activeFile?.name || 'Local Document'}</span>
           </span>
-          <span className="text-zinc-500 tabular-nums">
+          <span className="text-zinc-500 dark:text-slate-400 tabular-nums">
             {activeFile?.content.length || 0} chars • {fileSizeKB} KB
           </span>
         </div>
 
-        <div className="relative rounded-xl border border-white/[0.07] bg-[#0c0e14] overflow-hidden focus-within:border-emerald-500/40 transition-colors">
+        <div className="relative rounded-xl border border-white/[0.07] dark:border-slate-700 bg-[#0c0e14] dark:bg-slate-950 overflow-hidden focus-within:border-emerald-500/40 dark:focus-within:border-emerald-600 transition-colors">
           <textarea
             value={activeFile?.content || ''}
             onChange={(e) => activeFile && onUpdateFileContent(activeFile.id, e.target.value)}
             placeholder="Paste or edit confidential local document..."
-            className="w-full h-44 sm:h-52 p-4 font-mono text-xs leading-relaxed text-zinc-200 bg-transparent resize-y outline-none selection:bg-emerald-500/25"
+            className="w-full h-44 sm:h-52 p-4 font-mono text-xs leading-relaxed text-zinc-200 dark:text-slate-100 bg-transparent resize-y outline-none selection:bg-emerald-500/25 placeholder:text-zinc-600 dark:placeholder:text-slate-500"
             spellCheck={false}
           />
-          <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/[0.07] text-[10px] font-mono text-emerald-400">
+          <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 dark:bg-slate-900/90 backdrop-blur-md border border-white/[0.07] dark:border-slate-700 text-[10px] font-mono text-emerald-400">
             <Lock className="w-3 h-3" />
             <span>Local Vault Lock</span>
           </div>
@@ -206,20 +206,20 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
         {/* Posture Segmented Control (5 cols) */}
         <div className="md:col-span-5 space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+            <label className="text-xs font-semibold text-zinc-300 dark:text-slate-200 flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5 text-indigo-400" />
               <span>Cognitive Posture</span>
             </label>
           </div>
 
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#0c0e14] border border-white/[0.07]">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#0c0e14] dark:bg-slate-950 border border-white/[0.07] dark:border-slate-800">
             <button
               type="button"
               onClick={() => onChangePosture('vault')}
               className={`py-2 px-1.5 rounded-lg text-xs font-medium transition-all text-center ${
                 posture === 'vault'
-                  ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-500/30 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-emerald-950/70 dark:bg-emerald-950/50 text-emerald-300 dark:text-emerald-400 border border-emerald-500/30 dark:border-emerald-800/70 shadow-sm'
+                  : 'text-zinc-400 dark:text-slate-400 hover:text-zinc-200 dark:hover:text-slate-200'
               }`}
               title="100% on-device Gemini Nano reasoning (Zero cloud calls)"
             >
@@ -230,8 +230,8 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
               onClick={() => onChangePosture('balanced')}
               className={`py-2 px-1.5 rounded-lg text-xs font-medium transition-all text-center ${
                 posture === 'balanced'
-                  ? 'bg-sky-950/70 text-sky-300 border border-sky-500/30 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-sky-950/70 dark:bg-blue-950/50 text-sky-300 dark:text-blue-400 border border-sky-500/30 dark:border-blue-800/70 shadow-sm'
+                  : 'text-zinc-400 dark:text-slate-400 hover:text-zinc-200 dark:hover:text-slate-200'
               }`}
               title="Hybrid Inverted Blueprint: Anonymized topology sent to Cloud, local re-hydration"
             >
@@ -243,7 +243,7 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
               className={`py-2 px-1.5 rounded-lg text-xs font-medium transition-all text-center ${
                 posture === 'frontier'
                   ? 'bg-indigo-950/70 text-indigo-300 border border-indigo-500/30 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-400 dark:text-slate-400 hover:text-zinc-200 dark:hover:text-slate-200'
               }`}
               title="Maximum cloud reasoning depth over anonymized topology"
             >
@@ -254,7 +254,7 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
 
         {/* Objective & Run CTA (7 cols) */}
         <div className="md:col-span-7 space-y-2">
-          <label className="text-xs font-semibold text-zinc-300 block">
+          <label className="text-xs font-semibold text-zinc-300 dark:text-slate-200 block">
             Analysis Directive
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
@@ -263,7 +263,7 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
               value={prompt}
               onChange={(e) => onChangePrompt(e.target.value)}
               placeholder="What should PRISM formulate or extract?"
-              className="flex-1 px-3.5 py-2 rounded-xl bg-[#0c0e14] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50 transition-colors"
+              className="flex-1 px-3.5 py-2 rounded-xl bg-[#0c0e14] dark:bg-slate-950 border border-white/[0.08] dark:border-slate-700 text-xs text-zinc-100 dark:text-slate-100 placeholder:text-zinc-600 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 transition-colors"
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !isRunning) {
                   onRunPipeline();
@@ -275,13 +275,13 @@ export const LocalVaultLane: React.FC<LocalVaultLaneProps> = ({
               disabled={isRunning || !activeFile?.content.trim()}
               className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold transition-all shrink-0 ${
                 isRunning
-                  ? 'bg-sky-950/50 text-sky-400 border border-sky-500/30 cursor-not-allowed'
+                  ? 'bg-sky-950/50 dark:bg-blue-950/50 text-sky-400 dark:text-blue-400 border border-sky-500/30 dark:border-blue-800/70 cursor-not-allowed'
                   : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg glow-emerald border border-emerald-400/20 active:scale-[0.98]'
               }`}
             >
               {isRunning ? (
                 <>
-                  <RotateCw className="w-4 h-4 animate-spin text-sky-400" />
+                  <RotateCw className="w-4 h-4 animate-spin text-sky-400 dark:text-blue-400" />
                   <span>Synthesizing...</span>
                 </>
               ) : (
