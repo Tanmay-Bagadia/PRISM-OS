@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system';
 import {
   FileText,
   Lock,
@@ -162,10 +163,16 @@ export function WorkspaceScreen({
         content = `[PDF Attached: ${fileName}, ${asset.size ?? 0} bytes] Ready for local text extraction.`;
       } else {
         try {
-          const response = await fetch(asset.uri);
-          content = await response.text();
+          content = await FileSystem.readAsStringAsync(asset.uri, {
+            encoding: FileSystem.EncodingType.UTF8,
+          });
         } catch {
-          content = `[Local File: ${fileName}] Content queued on device.`;
+          try {
+            const response = await fetch(asset.uri);
+            content = await response.text();
+          } catch {
+            content = `[Local File: ${fileName}] Content queued on device.`;
+          }
         }
       }
 

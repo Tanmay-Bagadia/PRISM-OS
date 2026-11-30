@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "include": ["src/**/*", "modules/**/*"]
+  "include": ["App.tsx", "src/**/*", "modules/**/*"]
 }
