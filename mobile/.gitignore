@@ -4,4 +4,6 @@ node_modules/
 .env.local
 /android
 /ios
+google-services.json
+GoogleService-Info.plist
 *.tsbuildinfo
